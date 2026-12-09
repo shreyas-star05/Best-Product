@@ -1,0 +1,77 @@
+// Stands in for the Android bridge (window.BestNative) in a desktop browser test.
+(function () {
+  const launch = window.__launch || {};
+  const keys = window.__keys || {};
+  window.__logs = [];
+  window.__opened = [];
+  window.__shared = [];
+  window.__copied = [];
+  window.__calls = [];
+  const send = (id, obj) => setTimeout(() => window.Best.onNative('net', JSON.stringify(Object.assign({ id }, obj))), 60 + Math.random() * 120);
+  const gem = (obj) => ({ ok: true, status: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] }, finishReason: 'STOP' }] }) });
+  const P = (name, brand, price, rating, n, q, f, t, fit, extra) => Object.assign({ name, brand, priceINR: price, rating, reviewCount: n, mentions: 2, quality: q, features: f, trust: t, fit, tags: ['tag1', 'tag2'], specs: [{ k: 'Spec', v: 'Value' }], pros: ['Good thing'], cons: ['Bad thing'], redFlags: [], why: 'Because it is good.', stores: [{ name: 'Amazon', url: 'https://www.amazon.in/dp/TEST1' }, { name: 'Flipkart', url: 'https://made.up/not-in-sources' }], sources: [1, 2] }, extra || {});
+  window.BestNative = {
+    ready() { return JSON.stringify(Object.assign({ inApp: true, version: '1.0.test', sdk: 35, debug: true, night: !!window.__night, claudeApp: true }, launch)); },
+    keyState() { return JSON.stringify({ gemini: !!keys.gemini, tavily: !!keys.tavily, geminiHint: keys.gemini ? '••••abcd' : undefined, tavilyHint: keys.tavily ? '••••wxyz' : undefined }); },
+    setKey(kind, v) { keys[kind] = v; return true; },
+    clearKey(kind) { delete keys[kind]; },
+    request(id, kind, payload) {
+      const p = JSON.parse(payload);
+      window.__calls.push({ kind, payload: p });
+      if (window.__fail && window.__fail[kind]) return send(id, window.__fail[kind]);
+      if (kind === 'gemini.models') {
+        return send(id, { ok: true, status: 200, body: JSON.stringify({ models: [
+          { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-3.1-flash-lite', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-3.7-flash', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-3.5-flash', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-3.8-flash-preview', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-3.5-flash-image', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
+        ] }) });
+      }
+      if (kind === 'tavily.search') {
+        const q = p.body.query;
+        if ((p.body.include_domains || []).indexOf('youtube.com') >= 0) {
+          return send(id, { ok: true, status: 200, body: JSON.stringify({ results: [{ title: 'Charger review', url: 'https://www.youtube.com/watch?v=abcDEF12345', content: 'Review video' }] }) });
+        }
+        const res = [1, 2, 3].map((i) => ({ title: 'Result ' + i + ' for ' + q, url: 'https://example' + i + '.in/' + encodeURIComponent(q).slice(0, 30), content: 'Snippet ' + i + ' price ₹2,499 rating 4.4 out of 5', raw_content: '# Heading\nSome text\nPrice: ₹2,499\nRating 4.4/5 from 38,000 ratings\n[link](https://www.amazon.in/dp/TEST1)\n' }));
+        return send(id, { ok: true, status: 200, body: JSON.stringify({ results: res }) });
+      }
+      if (kind === 'gemini.generate') {
+        const parts = p.body.contents[0].parts;
+        const text = parts.map((x) => x.text || '').join(' ');
+        if (parts.some((x) => x.fileData)) return send(id, gem({ verdict: 'Solid charger, stays cool.', pros: ['Cool running'], cons: ['Pricey'], bestFor: 'Phone plus laptop' }));
+        if (/Plan the research/.test(text)) return send(id, gem({ category: 'USB-C charger', kind: 'electronics', unit: 'piece', need: 'Charge phone and laptop', mustHave: ['65W'], queries: ['q1', 'q2', 'q3', 'q4'] }));
+        if (/fit this need and are sold in India/.test(text)) return send(id, gem({ quickTake: 'Get a 65W GaN charger.', products: [
+          P('Test Charger A 65W', 'Alpha', 2499, 4.4, 38000, 8.5, 8, 8, 9),
+          P('Test Charger B 100W', 'Beta', 4499, 4.5, 6000, 9, 9.5, 8.5, 7),
+          P('Test Charger C 45W', 'Gamma', 1799, 4.2, 9000, 7.5, 6.5, 7.5, 7),
+          P('Test Charger D cheap', 'Delta', 699, 3.6, 800, 4, 5, 3, 5, { redFlags: [{ text: 'Overheats', severity: 'high' }] }),
+          P('Test Charger A 65W', 'Alpha', 2499, 4.4, 38000, 8.5, 8, 8, 9),
+          P('Test Charger E', 'Epsilon', null, null, null, 6, 6, 6, 6),
+        ] }));
+        if (/popular, widely available products/.test(text)) return send(id, gem({ products: [
+          P('Test Wash 100 ml', 'Hm', 349, 4.3, 42000, 8, 7, 8, 8, { packQty: 100, packUnit: 'ml', clean: 8, suitableFor: ['Oily'] }),
+          P('Test Wash 150 ml', 'Ij', 199, 4.2, 95000, 7, 6, 8, 7, { packQty: 150, packUnit: 'ml', clean: 6, suitableFor: ['Normal', 'Oily'] }),
+          P('Test Wash 200 ml', 'Kl', 650, 4.5, 8000, 8.5, 7.5, 8, 7.5, { packQty: 200, packUnit: 'ml', clean: 8.5, suitableFor: ['All'] }),
+        ] }));
+        if (/list 15 to 25 distinct current models/.test(text)) return send(id, gem({ products: [
+          P('Test AC 1', 'Pq', 46990, 4.3, 9000, 8.5, 8, 9, 8, { tonnage: '1.5', star: '5', inverter: true, condenser: 'Copper', iseer: 5.2, noiseDb: 33, wifi: true, compressorWarrantyYears: 10, maxAmbientC: 52 }),
+          P('Test AC 2', 'Rs', 33990, 4.1, 22000, 7, 7, 8, 7, { tonnage: '1.5', star: '3', inverter: true, condenser: 'Copper', iseer: 4.3, noiseDb: 38, wifi: false, compressorWarrantyYears: 5, maxAmbientC: 52 }),
+          P('Test AC 3', 'Tu', 28990, 3.8, 2000, 5.5, 5, 6, 5, { tonnage: '1', star: '3', inverter: false, condenser: 'Aluminium', iseer: 3.6, noiseDb: 44, wifi: false, compressorWarrantyYears: 5, maxAmbientC: 48 }),
+        ] }));
+        if (/turn a shopper/.test(p.body.systemInstruction ? p.body.systemInstruction.parts[0].text : '')) return send(id, gem({ priceMax: 45000, enums: [{ field: 'tonnage', values: ['1.5'] }], maxs: [{ field: 'noiseDb', value: 36 }], musts: ['inverter'], sort: 'score' }));
+        return send(id, gem({ products: [] }));
+      }
+      send(id, { ok: false, status: 0, error: 'unknown' });
+    },
+    openUrl(u) { window.__opened.push(u); return true; },
+    shareText(t, target) { window.__shared.push({ t, target }); return target === 'claude' ? 'claude' : 'chooser'; },
+    copy(t) { window.__copied.push(t); return true; },
+    setBars(light) { window.__bars = light; },
+    haptic() {},
+    log(m) { window.__logs.push(m); },
+    exitApp() {},
+  };
+})();

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): the badge outline only; the launcher tints it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M46,55 L41,73 L46.5,70.5 L50,75 L53,60 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M62,55 L67,73 L61.5,70.5 L58,75 L55,60 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5"
+        android:pathData="M54,34.25 a11.75,11.75 0 1,1 0,23.5 a11.75,11.75 0 1,1 0,-23.5 z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M48.5,46.5 l3.8,3.8 l7.4,-8.3" />
+</vector>

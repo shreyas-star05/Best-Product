@@ -1,0 +1,93 @@
+package com.bestproduct.app
+
+import android.content.Context
+import android.util.Log
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * The only two places Best Product talks to on the internet, each with your own free key:
+ *  - Gemini (Google AI) for reading and scoring, and
+ *  - Tavily for web search.
+ * The page asks for a call by kind; the key is added here, so it never reaches the page.
+ */
+object Net {
+    private const val TAG = "BestProduct"
+    private const val GEMINI = "https://generativelanguage.googleapis.com/v1beta"
+    private const val TAVILY = "https://api.tavily.com/search"
+    private const val MAX_BYTES = 6 * 1024 * 1024
+    private val pool = Executors.newFixedThreadPool(4)
+    private val modelName = Regex("^[a-z0-9][a-z0-9._-]{1,80}$")
+
+    fun call(ctx: Context, kind: String, payload: JSONObject, done: (JSONObject) -> Unit) {
+        pool.execute {
+            val out = try {
+                when (kind) {
+                    "gemini.models" -> {
+                        val key = Keys.get(ctx, "gemini") ?: return@execute done(missing("gemini"))
+                        http("GET", "$GEMINI/models?pageSize=200", mapOf("x-goog-api-key" to key), null)
+                    }
+                    "gemini.generate" -> {
+                        val key = Keys.get(ctx, "gemini") ?: return@execute done(missing("gemini"))
+                        val model = payload.optString("model").removePrefix("models/")
+                        if (!modelName.matches(model)) return@execute done(fail("That model name doesn't look right: $model"))
+                        val body = payload.optJSONObject("body")?.toString() ?: return@execute done(fail("empty request"))
+                        http("POST", "$GEMINI/models/$model:generateContent", mapOf("x-goog-api-key" to key), body)
+                    }
+                    "tavily.search" -> {
+                        val key = Keys.get(ctx, "tavily") ?: return@execute done(missing("tavily"))
+                        val body = payload.optJSONObject("body")?.toString() ?: return@execute done(fail("empty request"))
+                        http("POST", TAVILY, mapOf("Authorization" to "Bearer $key"), body)
+                    }
+                    else -> fail("unknown request")
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "network call failed: $kind", e)
+                fail(e.message ?: e.javaClass.simpleName).put("network", true)
+            }
+            done(out)
+        }
+    }
+
+    private fun missing(kind: String) = fail("Add your $kind key in Settings first.").put("missingKey", kind)
+
+    private fun fail(msg: String) = JSONObject().put("ok", false).put("status", 0).put("error", msg)
+
+    private fun http(method: String, url: String, headers: Map<String, String>, body: String?): JSONObject {
+        val c = URL(url).openConnection() as HttpURLConnection
+        try {
+            c.requestMethod = method
+            c.connectTimeout = 20_000
+            c.readTimeout = 150_000
+            c.setRequestProperty("Accept", "application/json")
+            for ((k, v) in headers) c.setRequestProperty(k, v)
+            if (body != null) {
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val status = c.responseCode
+            val stream = if (status in 200..299) c.inputStream else c.errorStream
+            val text = stream?.let { read(it) } ?: ""
+            return JSONObject().put("ok", status in 200..299).put("status", status).put("body", text)
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun read(input: InputStream): String = input.use { s ->
+        val buf = ByteArrayOutputStream()
+        val chunk = ByteArray(16 * 1024)
+        while (true) {
+            val n = s.read(chunk)
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+            if (buf.size() > MAX_BYTES) break
+        }
+        buf.toString("UTF-8")
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frosted pastel background: soft pink, blue and yellow glows -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#EEF2FF" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#F9A8D4" android:fillAlpha="0.75"
+        android:pathData="M28,26m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0" />
+    <path android:fillColor="#93C5FD" android:fillAlpha="0.75"
+        android:pathData="M88,70m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0" />
+    <path android:fillColor="#FDE68A" android:fillAlpha="0.8"
+        android:pathData="M34,98m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0" />
+</vector>

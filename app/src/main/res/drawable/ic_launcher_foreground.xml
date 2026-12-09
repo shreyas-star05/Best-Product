@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A frosted glass tile with a "best pick" badge: indigo medal, white tick, two ribbon tails -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.7"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1.5"
+        android:pathData="M44,28h20a16,16 0,0 1,16 16v20a16,16 0,0 1,-16 16h-20a16,16 0,0 1,-16 -16v-20a16,16 0,0 1,16 -16z" />
+    <path android:fillColor="#818CF8"
+        android:pathData="M46,55 L41,73 L46.5,70.5 L50,75 L53,60 Z" />
+    <path android:fillColor="#818CF8"
+        android:pathData="M62,55 L67,73 L61.5,70.5 L58,75 L55,60 Z" />
+    <path android:fillColor="#4F46E5"
+        android:pathData="M54,32 a14,14 0 1,1 0,28 a14,14 0 1,1 0,-28 z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M47.5,46.5 l4.5,4.5 l8.5,-9.5" />
+</vector>

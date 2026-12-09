@@ -1,0 +1,282 @@
+package com.bestproduct.app
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.view.HapticFeedbackConstants
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+
+/**
+ * Hosts the app screens (assets/www) and gives them what a web page can't do on its own:
+ * research calls with your keys (Net.kt), opening links and apps, sharing to Claude and
+ * receiving products shared from Amazon, Flipkart and other apps.
+ */
+class MainActivity : ComponentActivity() {
+
+    companion object {
+        private const val TAG = "BestProduct"
+        private const val CLAUDE = "com.anthropic.claude"
+        private const val LIGHT_BG = "#EEF2FF"
+        private const val DARK_BG = "#0B1020"
+        private val restarts = mutableListOf<Long>()
+    }
+
+    private lateinit var root: FrameLayout
+    private lateinit var web: WebView
+    @Volatile private var pageReady = false
+    private var launch = JSONObject()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        root = FrameLayout(this)
+        web = WebView(this)
+        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+        applyBars(!isNight())
+        Web.setup(this, web, Bridge(), "BestNative", onOutside = { url -> openOutside(url) }, onGone = {
+            // Restart the screen, but stop trying if the page keeps failing.
+            pageReady = false
+            val now = System.currentTimeMillis()
+            restarts.removeAll { now - it > 60_000 }
+            restarts.add(now)
+            runOnUiThread { if (restarts.size > 2) finish() else recreate() }
+        })
+        readLaunch(intent)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!pageReady) {
+                    moveTaskToBack(true)
+                    return
+                }
+                web.evaluateJavascript("(window.Best&&window.Best.back)?window.Best.back():false") { r ->
+                    if (r != "true") moveTaskToBack(true)
+                }
+            }
+        })
+        web.loadUrl("https://${Web.HOST}/index.html")
+    }
+
+    private fun isNight(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** Light theme: dark status-bar icons on the frosted background. Night: light icons on the aurora. */
+    private fun applyBars(lightTheme: Boolean) {
+        val bg = Color.parseColor(if (lightTheme) LIGHT_BG else DARK_BG)
+        root.setBackgroundColor(bg)
+        if (::web.isInitialized) web.setBackgroundColor(bg)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = lightTheme
+            isAppearanceLightNavigationBars = lightTheme
+        }
+    }
+
+    /** Sends an event to the page: window.Best.onNative(type, json). */
+    fun emit(type: String, json: String) {
+        if (!pageReady) return
+        val js = "window.Best&&window.Best.onNative&&window.Best.onNative(${JSONObject.quote(type)},${JSONObject.quote(json)})"
+        runOnUiThread {
+            try {
+                web.evaluateJavascript(js, null)
+            } catch (e: Exception) {
+                Log.w(TAG, "emit failed", e)
+            }
+        }
+    }
+
+    private fun readLaunch(i: Intent?) {
+        if (i == null) return
+        // Shared from another app (Amazon, Flipkart, a browser): research that product.
+        if (i.action == Intent.ACTION_SEND && i.type?.startsWith("text/") == true) {
+            val text = i.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+            val subject = i.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty()
+            if (text.isNotBlank() || subject.isNotBlank()) {
+                launch.put("shared", text.take(2000))
+                launch.put("sharedSubject", subject.take(300))
+            }
+        }
+        if (!BuildConfig.DEBUG) return
+        // Test build only: sample data and screens for the automatic emulator check.
+        if (i.getBooleanExtra("demo", false)) launch.put("demo", true)
+        if (i.hasExtra("lite")) launch.put("lite", i.getBooleanExtra("lite", false))
+        i.getStringExtra("screen")?.let { launch.put("screen", it) }
+        i.getStringExtra("sheet")?.let { launch.put("sheet", it) }
+        i.getStringExtra("theme")?.let { launch.put("theme", it) }
+        i.getStringExtra("cat")?.let { launch.put("cat", it) }
+        if (i.hasExtra("expand")) launch.put("expand", i.getIntExtra("expand", 0))
+        if (i.hasExtra("field")) launch.put("field", i.getStringExtra("field"))
+        if (i.getBooleanExtra("selftest", false)) launch.put("selftest", true)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readLaunch(intent)
+        if (pageReady && launch.length() > 0) {
+            val o = launch
+            launch = JSONObject()
+            emit("open", o.toString())
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::web.isInitialized) web.settings.textZoom = textZoomFor(this)
+        emit("night", JSONObject().put("night", isNight()).toString())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        emit("resume", "{}")
+    }
+
+    override fun onDestroy() {
+        try {
+            root.removeView(web)
+            web.destroy()
+        } catch (e: Exception) {
+            Log.w(TAG, "cleanup", e)
+        }
+        super.onDestroy()
+    }
+
+    private fun openOutside(url: String): Boolean {
+        if (!url.startsWith("https://")) return false
+        runOnUiThread {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                Log.w(TAG, "open url failed", e)
+                emit("openfail", JSONObject().put("what", "url").toString())
+            }
+        }
+        return true
+    }
+
+    private fun shareText(text: String, target: String): String {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        val hasClaude = packageManager.getLaunchIntentForPackage(CLAUDE) != null
+        val useClaude = target == "claude" && hasClaude
+        runOnUiThread {
+            try {
+                if (useClaude) {
+                    startActivity(Intent(send).setPackage(CLAUDE))
+                } else {
+                    startActivity(Intent.createChooser(send, "Send to"))
+                }
+            } catch (e: ActivityNotFoundException) {
+                try {
+                    startActivity(Intent.createChooser(send, "Send to"))
+                } catch (e2: Exception) {
+                    emit("openfail", JSONObject().put("what", "share").toString())
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "share failed", e)
+                emit("openfail", JSONObject().put("what", "share").toString())
+            }
+        }
+        return if (useClaude) "claude" else "chooser"
+    }
+
+    /** Everything the page can call, as window.BestNative.*. Runs on a background thread. */
+    inner class Bridge {
+        @JavascriptInterface
+        fun ready(): String {
+            pageReady = true
+            val o = JSONObject()
+                .put("inApp", true)
+                .put("version", BuildConfig.VERSION_NAME)
+                .put("sdk", Build.VERSION.SDK_INT)
+                .put("debug", BuildConfig.DEBUG)
+                .put("night", isNight())
+                .put("claudeApp", packageManager.getLaunchIntentForPackage(CLAUDE) != null)
+            val keys = launch.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                o.put(k, launch.get(k))
+            }
+            launch = JSONObject()
+            return o.toString()
+        }
+
+        @JavascriptInterface
+        fun keyState(): String = Keys.state(this@MainActivity).toString()
+
+        @JavascriptInterface
+        fun setKey(kind: String, value: String): Boolean = Keys.set(this@MainActivity, kind, value)
+
+        @JavascriptInterface
+        fun clearKey(kind: String) = Keys.clear(this@MainActivity, kind)
+
+        /** A research call (Gemini or Tavily). The answer comes back as a "net" event with the same id. */
+        @JavascriptInterface
+        fun request(id: String, kind: String, payload: String) {
+            val p = try {
+                JSONObject(payload)
+            } catch (e: Exception) {
+                JSONObject()
+            }
+            Net.call(this@MainActivity, kind, p) { r -> emit("net", r.put("id", id).toString()) }
+        }
+
+        @JavascriptInterface
+        fun openUrl(url: String): Boolean = openOutside(url)
+
+        @JavascriptInterface
+        fun shareText(text: String, target: String): String = this@MainActivity.shareText(text, target)
+
+        @JavascriptInterface
+        fun copy(text: String): Boolean = try {
+            val cm = getSystemService(ClipboardManager::class.java)
+            cm.setPrimaryClip(ClipData.newPlainText("Best Product", text))
+            true
+        } catch (e: Exception) {
+            false
+        }
+
+        @JavascriptInterface
+        fun setBars(lightTheme: Boolean) = runOnUiThread { applyBars(lightTheme) }
+
+        @JavascriptInterface
+        fun haptic(kind: String) = runOnUiThread {
+            val c = when (kind) {
+                "confirm" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+                "reject" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+                else -> HapticFeedbackConstants.CLOCK_TICK
+            }
+            web.performHapticFeedback(c)
+        }
+
+        /** Lines the CI emulator check looks for in the log. */
+        @JavascriptInterface
+        fun log(msg: String) {
+            Log.i("BestTest", msg.take(500))
+        }
+
+        @JavascriptInterface
+        fun exitApp() = runOnUiThread { moveTaskToBack(true) }
+    }
+}

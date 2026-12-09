@@ -1,0 +1,57 @@
+# Best Product
+
+A personal shopping research app for Android. You say what you need; Best Product reads reviews, ratings and prices from across the web and scores the options with a fixed formula, so the same evidence always gives the same score.
+
+## The four sections
+
+- **Ask** – type a need, like "65W charger for my phone and laptop". Best Product searches the web, reads the pages, and gives you three ranked lists: **Best buy**, **Value buy** and **Recommended** (picked for your profile). Each product gets a score out of 100 with a breakdown, red flags, pros and cons, a confidence badge and links to the stores. Use the sliders button to change what matters to you (price, quality, reviews, brand trust, tech). The lists re-rank straight away, with no new searches.
+- **Daily** – ranked lists of everyday items (staples, personal care, home care, breakfast, snacks), compared per kg, litre or 100 ml. Each category has Top rated, Best value, Cleanest and For you lists. Refresh them once a month.
+- **Finder** – Smartprix-style filters for bigger buys. It starts with air conditioners and standing desks. Filter by specs and must-haves, or type what you want in plain words ("quiet 1.5 ton inverter under 45k"), then compare up to 4 side by side.
+- **Offers** – sends a product to **Better Offer**, which finds the best price with your cards and the current bank offers.
+
+Any product or list can be sent to the Claude app for a deep dive, with a ready-made prompt.
+
+You can also share a product from the Amazon or Flipkart app to Best Product (Share → Best Product) to get its score and better options.
+
+## Install
+
+1. On your phone, open the latest release on this repo's **Releases** page and download **BestProduct.apk**.
+2. Open it and allow installing from your browser if Android asks.
+3. New builds install over the old one and keep your keys and lists.
+
+## The two free keys
+
+Best Product uses two free services, each with your own key:
+
+| Service | What it does | Free limit | Get a key |
+|---|---|---|---|
+| Google Gemini | Reads the pages and writes the verdicts | Flash-Lite about 500 calls a day, Flash about 20 a day | https://aistudio.google.com/apikey |
+| Tavily | Web search | 1,000 searches a month | https://app.tavily.com/home |
+
+In the app, tap the profile button (top right), paste each key, tap **Save**, then **Test both keys**. One Ask uses about 4 searches and 2 Gemini calls.
+
+## Privacy
+
+- Keys are saved on your phone, encrypted with the Android Keystore. They are only sent to Google and Tavily, and the app screens never see them.
+- Your searches, and the profile you fill in for Recommended, go to Google Gemini and Tavily to do the research. Nothing else leaves the phone.
+- Lists, history and settings are stored on the phone only. Android backup is turned off for this app.
+
+## How the score works
+
+Gemini reads and extracts facts (price, rating, number of ratings, specs, problems people report). The score itself is calculated on the phone with fixed rules:
+
+- Ratings are weighted by how many there are (a 4.8★ with 40 ratings counts for less than a 4.4★ with 40,000).
+- Value compares price per unit with the median of the products found.
+- A serious red flag (safety, fakes, frequent failures) caps the score at 49, and the product is left out of the lists when there are enough others.
+- Your profile adds personal flags (skin type, food preference, ingredients or brands to avoid).
+- Confidence is High, Medium or Low, depending on how many sources and ratings back the result.
+
+## Build
+
+GitHub Actions builds the app on every push to `main` (`.github/workflows/build.yml`):
+
+- **build** makes `BestProduct.apk` (release) and `BestProductTest.apk` (test build, installs alongside), and publishes a `build-N` release.
+- **web** taps through every screen in headless Chrome with made-up research answers (`tests/web/run_ui.py`). Screenshots go to the `ci-results-web` branch.
+- **emulator** installs the test build on an Android 14 emulator, screenshots every screen in the light and night looks, and checks the Android side end to end (`ci/emulator-check.sh`). Results go to the `ci-results-api34-guestgpu` branch.
+
+The app is a Kotlin shell with its screens in `app/src/main/assets/www` (HTML, CSS and JavaScript, shown in a WebView). Requires JDK 17; `./gradlew assembleRelease`.

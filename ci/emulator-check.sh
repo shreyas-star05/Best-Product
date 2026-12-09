@@ -50,6 +50,7 @@ A logcat -c || true
 go --ez lite true --ez demo true --es theme light --es screen ask; shot 01-ask-best 25
 need "first screen"
 waitlog "READY tab=" 20 && note "page ready: yes" || problem "the page never said it was ready"
+logs | grep -q "INSETS top=[1-9]" && note "page knows the status bar size: $(logs | grep -o 'INSETS top=[0-9]* bottom=[0-9]*' | tail -1)" || problem "the page was not told the status bar size"
 go --es field value; shot 02-ask-value 4
 go --es field rec --ei expand 0; shot 03-ask-recommended-open 4
 go --es field best --ei expand -1 --es screen daily; shot 04-daily 4

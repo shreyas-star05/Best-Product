@@ -41,6 +41,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     @Volatile private var pageReady = false
     private var launch = JSONObject()
+    @Volatile private var insetTop = 0f
+    @Volatile private var insetBottom = 0f
+    @Volatile private var keyboardOpen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -50,10 +53,22 @@ class MainActivity : ComponentActivity() {
         web = WebView(this)
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        // The page draws under the status and gesture bars, so the frosted background reaches the edges;
+        // it is told how much room the bars take. With the keyboard open, the page is lifted above it.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            val kb = insets.isVisible(WindowInsetsCompat.Type.ime()) && ime.bottom > bars.bottom
+            v.setPadding(bars.left, 0, bars.right, if (kb) ime.bottom else 0)
+            val d = resources.displayMetrics.density
+            val top = bars.top / d
+            val bottom = if (kb) 0f else bars.bottom / d
+            if (top != insetTop || bottom != insetBottom || kb != keyboardOpen) {
+                insetTop = top
+                insetBottom = bottom
+                keyboardOpen = kb
+                emit("insets", JSONObject().put("top", top.toDouble()).put("bottom", bottom.toDouble()).put("keyboard", kb).toString())
+            }
             WindowInsetsCompat.CONSUMED
         }
         applyBars(!isNight())
@@ -213,6 +228,9 @@ class MainActivity : ComponentActivity() {
                 .put("debug", BuildConfig.DEBUG)
                 .put("night", isNight())
                 .put("claudeApp", packageManager.getLaunchIntentForPackage(CLAUDE) != null)
+                .put("insetTop", insetTop.toDouble())
+                .put("insetBottom", insetBottom.toDouble())
+                .put("keyboard", keyboardOpen)
             val keys = launch.keys()
             while (keys.hasNext()) {
                 val k = keys.next()

@@ -637,7 +637,7 @@
 
   function handleLaunch(o) {
     if (!o) return;
-    if (o.demo) { J.state.demo = true; J.state.ask.result = Object.assign({}, J.SAMPLE.ask, { at: Date.now() }); J.bump(); }
+    if (o.demo) { J.state.demo = true; J.state.ask.result = Object.assign({}, J.SAMPLE.ask, { at: Date.now() }); J.state.ask.draft = J.SAMPLE.ask.query; J.bump(); }
     if (o.lite != null) J.state.forceLite = !!o.lite;
     if (o.theme) J.state.themeOverride = o.theme === 'dark' || o.theme === 'light' ? o.theme : null;
     if (o.screen) {
@@ -714,16 +714,29 @@
       try { o = JSON.parse(json); } catch (e) { /* ignore */ }
       if (type === 'net') J.native.onNet(o);
       else if (type === 'night') { J.state.night = !!o.night; J.applyTheme(); }
+      else if (type === 'insets') J.setInsets(o.top, o.bottom, o.keyboard);
       else if (type === 'open') { handleLaunch(o); J.render(); J.native.log('OPENED ' + JSON.stringify(o).slice(0, 200)); }
       else if (type === 'openfail') J.toast(o.what === 'share' ? "Couldn't open the share menu." : "Couldn't open that link.");
     },
     back() { return J.back(); },
   };
 
+  /* The phone's status bar and gesture bar sit over the page; keep content clear of them.
+     With the keyboard open, the bottom bar and compare bar step aside. */
+  J.setInsets = function (top, bottom, kb) {
+    const st = document.documentElement.style;
+    st.setProperty('--it', (Number(top) || 0) + 'px');
+    st.setProperty('--ib', (Number(bottom) || 0) + 'px');
+    if (kb) document.documentElement.setAttribute('data-kb', '');
+    else document.documentElement.removeAttribute('data-kb');
+    J.native.log('INSETS top=' + Math.round(Number(top) || 0) + ' bottom=' + Math.round(Number(bottom) || 0) + ' keyboard=' + !!kb);
+  };
+
   /* ---------- Start ---------- */
   function start() {
     const info = J.native.ready();
     J.state.night = !!info.night;
+    J.setInsets(info.insetTop, info.insetBottom, info.keyboard);
     $('#profileBtn').innerHTML = J.icon('user', 22);
     handleLaunch(info);
     J.applyTheme();

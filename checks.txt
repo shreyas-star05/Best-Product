@@ -1,0 +1,17 @@
+page ready: yes
+page knows the status bar size: INSETS top=49 bottom=24
+back closes the sheet and stays in the app: yes
+follows the phone's night mode: yes
+switches back to light: yes
+shared product lands in Ask: yes
+SELFTEST bridge ok
+SELFTEST nokey ok
+SELFTEST keys ok
+SELFTEST tavily status=401
+SELFTEST gemini status=400
+SELFTEST badmodel ok
+SELFTEST cleared ok
+SELFTEST copy ok
+SELFTEST done
+tavily reached from the phone, fake key refused as expected (HTTP 401)
+gemini reached from the phone, fake key refused as expected (HTTP 400)

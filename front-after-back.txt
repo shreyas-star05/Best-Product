@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{88330ff u0 com.bestproduct.app.debug/com.bestproduct.app.MainActivity t8}

@@ -1,0 +1,13 @@
+12-09 19:02:59.140  2583  3330 I BestTest: SELFTEST bridge ok
+12-09 19:02:59.146  2583  3330 I BestTest: OPENED {"selftest":true}
+12-09 19:02:59.146  2583  3330 I BestTest: SELFTEST nokey ok
+12-09 19:02:59.161  2583  3330 I BestTest: SELFTEST keys ok
+12-09 19:02:59.466  2583  3330 I BestTest: SELFTEST tavily status=401
+12-09 19:03:00.164  2583  3330 I BestTest: SELFTEST gemini status=400
+12-09 19:03:00.168  2583  3330 I BestTest: SELFTEST badmodel ok
+12-09 19:03:00.170  2583  3330 I BestTest: SELFTEST cleared ok
+12-09 19:03:00.173  2583  3330 I BestTest: SELFTEST copy ok
+12-09 19:03:00.173  2583  3330 I BestTest: SELFTEST done
+12-09 19:03:00.418  2583  3330 I BestTest: OPENED {"demo":true,"lite":false,"screen":"ask","sheet":"none","theme":"light","expand":-1}
+12-09 19:03:15.871  2583  3330 I BestTest: THEME dark
+12-09 19:03:15.881  2583  3330 I BestTest: OPENED {"theme":"dark"}

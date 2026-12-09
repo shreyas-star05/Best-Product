@@ -21,7 +21,7 @@ html[data-theme="light"]{
   --bg:#EEF2FF;
   --bg-a:rgba(244,114,182,.42);--bg-b:rgba(96,165,250,.42);--bg-c:rgba(252,211,77,.48);
   --text:#0F172A;--text2:#475569;--text3:#5B6476;
-  --glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.82);--glass-solid:rgba(255,255,255,.9);
+  --glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.82);--glass-solid:rgba(255,255,255,.9);--sheet-solid:#F6F7FC;
   --glass-border:rgba(255,255,255,.88);--shadow:0 8px 24px rgba(15,23,42,.08);--shadow-lg:0 14px 40px rgba(15,23,42,.14);
   --chip:rgba(255,255,255,.78);--chip-border:rgba(15,23,42,.07);
   --line:rgba(15,23,42,.08);
@@ -39,7 +39,7 @@ html[data-theme="dark"]{
   --bg:#0B1020;
   --bg-a:rgba(124,58,237,.5);--bg-b:rgba(14,165,233,.42);--bg-c:rgba(16,185,129,.3);
   --text:#F8FAFC;--text2:#CBD5E1;--text3:#A9B4C6;
-  --glass:rgba(255,255,255,.08);--glass-strong:rgba(22,28,52,.86);--glass-solid:rgba(26,32,58,.94);
+  --glass:rgba(255,255,255,.08);--glass-strong:rgba(22,28,52,.86);--glass-solid:rgba(26,32,58,.94);--sheet-solid:#161C34;
   --glass-border:rgba(255,255,255,.18);--shadow:0 8px 24px rgba(0,0,0,.25);--shadow-lg:0 14px 40px rgba(0,0,0,.45);
   --chip:rgba(255,255,255,.1);--chip-border:rgba(255,255,255,.16);
   --line:rgba(255,255,255,.12);
@@ -55,6 +55,8 @@ html[data-theme="dark"]{
 html[data-lite] .glass,html[data-lite] .nav,html[data-lite] .search,html[data-lite] .sheet-panel,html[data-lite] .seg,html[data-lite] .toast{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--glass-solid)!important;
 }
+/* Without blur, sheets are solid so the screen behind doesn't show through dense content. */
+html[data-lite] .sheet-panel{background:var(--sheet-solid)!important}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
@@ -225,7 +227,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .tablewrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
 table.cmp{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
 table.cmp th,table.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:120px;max-width:180px}
-table.cmp th:first-child,table.cmp td:first-child{position:sticky;left:0;background:var(--glass-solid);min-width:104px;color:var(--text2);font-weight:500;z-index:1}
+table.cmp th:first-child,table.cmp td:first-child{position:sticky;left:0;background:var(--sheet-solid);min-width:104px;color:var(--text2);font-weight:500;z-index:1}
 table.cmp thead th{font-weight:600}
 td.best{color:var(--good-text);font-weight:600}
 

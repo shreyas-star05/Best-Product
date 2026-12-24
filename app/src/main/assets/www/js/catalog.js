@@ -163,4 +163,11 @@
     'Running shoes for daily 5 km on roads',
   ];
   J.BETTER_OFFER_URL = 'https://claude.ai/artifact/2oW9Z2chhX8Yf2ZQjVMhCP';
+  /** A link can only carry letters, digits and hyphens into the page: #add-boAt-Nirvana-1dot5-at-1999 */
+  J.betterOfferLink = function (base, o) {
+    const slug = String(o.name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)\.(?=\d)/g, '$1dot')
+      .replace(/\+/g, ' plus ').replace(/&/g, ' and ').replace(/"/g, ' inch ').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120).replace(/-+$/, '');
+    const url = String(base).split('#')[0];
+    return slug.length < 2 ? url : url + '#add-' + slug + (o.price > 0 ? '-at-' + Math.round(o.price) : '');
+  };
 })();

@@ -1,7 +1,7 @@
 """Taps through Best Product's screens in headless Chrome, with a stand-in for the Android side
 and made-up Gemini and Tavily answers. Run from the repo root: python3 tests/web/run_ui.py
 Screenshots go to ci-out/web. Exits with 1 if anything looks wrong."""
-import json, sys, time, subprocess, os, pathlib
+import json, re, sys, time, subprocess, os, pathlib
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -129,7 +129,10 @@ with sync_playwright() as p:
     act(pg, ".pcard .pmain"); shot(pg, "33-real-expanded")
     act(pg, '[data-act="offers"]')
     print("opened:", pg.evaluate("window.__opened"), "copied:", pg.evaluate("window.__copied"))
-    check("claude.ai/artifact" in pg.evaluate("window.__opened")[-1], "Better Offer not opened")
+    link = pg.evaluate("window.__opened")[-1]
+    check(re.fullmatch(r"https://claude\.ai/artifact/[A-Za-z0-9]+#add-[A-Za-z0-9-]+(-at-\d+)?", link), "Better Offer not opened with the product: " + link)
+    check(pg.evaluate("""J.betterOfferLink('https://claude.ai/artifact/x#old', {name: 'Voltas 1.5 Ton 5★ Inverter AC (2026) & Wi-Fi+', price: 41990.4})""") == "https://claude.ai/artifact/x#add-Voltas-1dot5-Ton-5-Inverter-AC-2026-and-Wi-Fi-plus-at-41990", "link spelling")
+    check(pg.evaluate("J.betterOfferLink('https://claude.ai/artifact/x', {name: 'माउस'})") == "https://claude.ai/artifact/x", "a name with no Latin letters opens the plain page")
     act(pg, '[data-act="claudeProduct"]')
     sh = pg.evaluate("window.__shared")
     check(sh and sh[-1]["target"] == "claude", "deep dive not shared to Claude")

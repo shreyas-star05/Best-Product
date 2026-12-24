@@ -7,7 +7,7 @@ A personal shopping research app for Android. You say what you need; Best Produc
 - **Ask** – type a need, like "65W charger for my phone and laptop". Best Product searches the web, reads the pages, and gives you three ranked lists: **Best buy**, **Value buy** and **Recommended** (picked for your profile). Each product gets a score out of 100 with a breakdown, red flags, pros and cons, a confidence badge and links to the stores. Use the sliders button to change what matters to you (price, quality, reviews, brand trust, tech). The lists re-rank straight away, with no new searches.
 - **Daily** – ranked lists of everyday items (staples, personal care, home care, breakfast, snacks), compared per kg, litre or 100 ml. Each category has Top rated, Best value, Cleanest and For you lists. Refresh them once a month.
 - **Finder** – Smartprix-style filters for bigger buys. It starts with air conditioners and standing desks. Filter by specs and must-haves, or type what you want in plain words ("quiet 1.5 ton inverter under 45k"), then compare up to 4 side by side.
-- **Offers** – sends a product to **Better Offer**, which finds the best price with your cards and the current bank offers.
+- **Offers** – opens **Better Offer** with the product filled in, which finds the best price with your cards and the current bank offers.
 
 Any product or list can be sent to the Claude app for a deep dive, with a ready-made prompt.
 

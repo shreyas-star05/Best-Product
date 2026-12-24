@@ -14,12 +14,12 @@
           <div class="grow stack" style="gap:2px"><span class="h2">Better Offer</span><span class="small muted">Your cards, live bank offers, price-drop checks and the big deals running now.</span></div></div>
         <button class="btn primary" data-act="openBetterOffer">${J.icon('external', 18)} Open Better Offer</button>
       </div>
-      <div class="note info">On any product, tap <b>Check offers</b>: Best Product copies the product name and opens Better Offer, so you can paste it there.</div>
+      <div class="note info">On any product, tap <b>Check offers</b>: Better Offer opens with the product filled in. Tap <b>Track price</b> there to get its best price with your cards and a weekly check.</div>
       <div class="section-title"><span class="flabel">Sent from Best Product</span>${sent.length ? '<button class="link" data-act="clearOffers">Clear</button>' : ''}</div>
       ${sent.length ? `<div class="stack" style="gap:8px">${sent.slice(0, 30).map((o, i) => `<div class="lrow">
           <div class="grow stack" style="gap:2px"><span class="h3">${E(o.name)}</span><span class="small muted">${E([o.price ? J.inr(o.price) + ' seen' : '', J.ago(o.at)].filter(Boolean).join(' · '))}</span></div>
           <button class="icon-btn" data-act="offerCopy" data-i="${i}" aria-label="Copy name">${J.icon('copy', 18)}</button>
-          <button class="icon-btn" data-act="offerOpen" data-i="${i}" aria-label="Copy and open Better Offer">${J.icon('external', 18)}</button>
+          <button class="icon-btn" data-act="offerOpen" data-i="${i}" aria-label="Open in Better Offer">${J.icon('external', 18)}</button>
         </div>`).join('')}</div>` : '<div class="empty">Nothing sent yet.</div>'}
     </div>`;
   };

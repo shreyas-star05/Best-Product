@@ -367,12 +367,17 @@
 
   function sendToOffers(p) {
     const name = [p.brand && String(p.name).toLowerCase().indexOf(String(p.brand).toLowerCase()) < 0 ? p.brand : '', p.name].join(' ').trim();
-    J.native.copy(name);
     const list = J.store.get('offers', []).filter((o) => o.name !== name);
     list.unshift({ name, price: J.toNum(p.priceINR) || null, at: Date.now() });
     J.store.set('offers', list.slice(0, 50));
-    J.native.openUrl(J.settings().betterOfferUrl || J.BETTER_OFFER_URL);
-    J.toast('Name copied. Paste it in Better Offer.', 3200);
+    openInBetterOffer(list[0]);
+  }
+
+  /** Opens Better Offer with the product filled in. The name is copied too, in case the Claude app opens the page without it. */
+  function openInBetterOffer(o) {
+    J.native.copy(o.name);
+    J.native.openUrl(J.betterOfferLink(J.settings().betterOfferUrl || J.BETTER_OFFER_URL, o));
+    J.toast('Opening Better Offer with this product. If the box is empty, paste: the name is copied.', 4200);
   }
 
   function filtersChanged() {
@@ -539,7 +544,7 @@
     clearFinder() { J.store.keys('finder.').forEach((k) => J.store.del(k)); J.state.finder.compare = []; J.bump(); J.toast('Finder lists cleared.'); J.render(); },
     clearOffers() { J.store.del('offers'); J.render(); },
     offerCopy(el) { const o = J.store.get('offers', [])[Number(el.dataset.i)]; if (o) { J.native.copy(o.name); J.toast('Copied.'); } },
-    offerOpen(el) { const o = J.store.get('offers', [])[Number(el.dataset.i)]; if (o) { J.native.copy(o.name); J.native.openUrl(J.settings().betterOfferUrl || J.BETTER_OFFER_URL); J.toast('Name copied. Paste it in Better Offer.'); } },
+    offerOpen(el) { const o = J.store.get('offers', [])[Number(el.dataset.i)]; if (o) openInBetterOffer(o); },
     resetPriorities() { J.saveSettings({ priorities: J.score.defaultPriorities }); J.render(); },
     sampleLists() { J.state.demo = true; J.bump(); J.toast('Showing sample lists.'); J.render(); },
   };

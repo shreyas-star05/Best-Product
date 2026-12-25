@@ -190,7 +190,7 @@
       <div class="card glass stack">
         <button class="btn primary block" data-act="foodScan">${J.icon('barcode', 20)} Scan the barcode</button>
         <button class="btn block" data-act="foodLabel">${J.icon('camera', 18)} Photo of the label</button>
-        <div class="row"><label class="vh" for="foodCode">Barcode number</label><input class="input grow" id="foodCode" inputmode="numeric" autocomplete="off" placeholder="Or type the number under the bars" value="${E(s.typed)}"><button class="btn sm" data-act="foodGo">Check</button></div>
+        <div class="row"><label class="vh" for="foodCode">Barcode number</label><input class="input grow" id="foodCode" inputmode="numeric" autocomplete="off" placeholder="Or type the number" value="${E(s.typed)}"><button class="btn sm" data-act="foodGo">Check</button></div>
       </div>
       ${h.length ? `<div class="section-title"><span class="flabel">Checked before</span></div><div class="stack" style="gap:8px">${h.slice(0, 20).map((x) => packRow(x.product, 'foodOpen', `data-id="${E(x.id)}"`, J.ui.spill(x.score))).join('')}</div>` : ''}
       <span class="tiny muted" style="margin:0 4px">No keys needed. Product details come from Open Food Facts; label photos are read on this phone and not kept.</span></div>`;
@@ -243,7 +243,7 @@
     return `<div class="stack fade-in">${head}
       <div class="card glass stack" id="foodScoreCard">
         <div class="row" style="gap:16px">${J.ui.ring(a.score, 96)}<div class="grow stack" style="gap:4px"><span class="h1">${E(a.verdict)}</span><span class="small muted">Scored for every ${E(a.per)}</span>${a.capApplied && a.capApplied.text ? `<span class="small">Held at ${a.capApplied.max}: ${E(a.capApplied.text)}</span>` : ''}</div></div>
-        ${a.warnings.length ? `<div class="chips">${a.warnings.map((w) => `<span class="chip bad">${J.icon('alert', 13)} ${E(w.label)}: ${num(w.value, w.unit === 'mg' ? 0 : 1)} ${E(w.unit)}</span>`).join('')}</div><span class="tiny muted">Over FSSAI's proposed front-of-pack limits.</span>` : ''}
+        ${a.warnings.length ? `<div class="chips">${a.warnings.map((w) => `<span class="chip bad">${J.icon('alert', 13)} ${E(w.label)}</span>`).join('')}</div><span class="tiny muted">Over FSSAI's proposed front-of-pack limits.</span>` : ''}
         <div class="bars">${bar('Nutrition', P.nutrition.points, P.nutrition.grade)}${bar('Ingredients', P.ingredients.points)}${bar('Processing', P.processing.points, P.processing.nova ? 'NOVA ' + P.processing.nova : '')}</div>
       </div>
       ${a.personal.length ? `<div class="card glass stack"><h3 class="h2">For you</h3>${a.personal.map((f) => `<div class="note ${f.level === 'red' ? 'err' : f.level === 'green' ? 'good' : 'warn'}"><b>${E(f.title)}</b><br>${E(f.detail || '')}</div>`).join('')}</div>` : ''}

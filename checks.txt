@@ -1,0 +1,20 @@
+page ready: yes
+page knows the status bar size: INSETS top=49 bottom=24
+back closes the sheet and stays in the app: yes
+follows the phone's night mode: yes
+switches back to light: yes
+shared product lands in Ask: yes
+SELFTEST bridge ok
+SELFTEST nokey ok
+SELFTEST keys ok
+SELFTEST tavily status=401
+SELFTEST gemini status=400
+SELFTEST badmodel ok
+SELFTEST cleared ok
+SELFTEST copy ok
+SELFTEST done
+tavily reached from the phone, fake key refused as expected (HTTP 401)
+gemini reached from the phone, fake key refused as expected (HTTP 400)
+real pack scored on the phone: FOOD scored id=b8901719134845 status=ok score=26 name=Parle-G Biscuit
+label photo 'biscuit' read on the phone: FOODOCR done {"addedSugars":28,"sugars":30.2,"transFat":0.1,"satFat":10.2,"fat":21,"carbs":68.4,"protein":6.1,"sodiumMg":310,"energyKcal":486} ing=244
+label photo 'noodles' read on the phone: FOODOCR done {"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} ing=312

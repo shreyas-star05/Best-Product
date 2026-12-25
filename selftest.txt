@@ -1,0 +1,9 @@
+SELFTEST bridge ok
+SELFTEST nokey ok
+SELFTEST keys ok
+SELFTEST tavily status=401
+SELFTEST gemini status=400
+SELFTEST badmodel ok
+SELFTEST cleared ok
+SELFTEST copy ok
+SELFTEST done

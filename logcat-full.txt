@@ -1,0 +1,175 @@
+--------- beginning of system
+12-25 07:05:02.443   534   949 W ActivityTaskManager: callingPackage for (uid=2000, pid=6748) has no WPC
+--------- beginning of main
+12-25 07:05:02.445   878  1445 D KeyguardService: setOccluded(false)
+12-25 07:05:02.445   878  1445 D KeyguardViewMediator: setOccluded(false)
+12-25 07:05:02.445   534   949 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 07:05:02.445   878   878 D KeyguardViewMediator: handleSetOccluded(false)
+12-25 07:05:02.447   878   913 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-25 07:05:02.448   534   560 D OomAdjuster: Not killing cached processes
+12-25 07:05:02.453  3367  6751 D PipelineManager: Start process bitmap
+12-25 07:05:02.471  3367  6621 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+--------- beginning of kernel
+12-25 07:05:02.677     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6755 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:02.935  3367  6621 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:03.407  3367  6621 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:03.707     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6764 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:03.855  3367  6621 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:04.139   878   878 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 07:05:04.141   878   952 D EGL_emulation: app_time_stats: avg=4005.61ms min=4005.61ms max=4005.61ms count=1
+12-25 07:05:04.739     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6770 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:04.716  1071  1366 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-25 07:05:04.716  1071  1366 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-25 07:05:04.716  1071  1366 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-25 07:05:05.775     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6773 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:05.903   878   878 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 07:05:06.539  3367  6751 D PipelineManager: OCR process succeeded via visionkit pipeline.
+12-25 07:05:06.565  3367  6618 D PipelineManager: Start process bitmap
+12-25 07:05:06.587  3367  6668 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:06.804     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6779 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:07.038  3367  6668 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:07.447   534   560 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-25 07:05:07.547  3367  6668 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:07.835     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6788 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:07.919  3367  6668 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-25 07:05:08.863     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6794 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:09.555   534   629 D ActivityManager: freezing 4070 com.google.android.rkpdapp
+12-25 07:05:09.892     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6797 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:10.148   167  6729 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-25 07:05:10.297   534   629 D ActivityManager: freezing 3455 com.google.android.gms.unstable
+12-25 07:05:10.912     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6800 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:11.933     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6803 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:11.844  3367  6618 D PipelineManager: OCR process succeeded via visionkit pipeline.
+12-25 07:05:11.871  3367  6610 I BestTest: MLKIT lines=23 devanagari=0 ms=9418
+12-25 07:05:11.908   878   878 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 07:05:11.942  3367  3959 I BestTest: OPENED {"foodocr":{"ok":true,"ocr":{"text":"NUTRITION INFORMATION\nper 100 g\n1787 kļ /427 kcal\n15.3 g\nTypical values\nEnergy\nFat\n7.5 g\nof which saturates\n63.5 9\nCarbohydrate\n2.6 g\nof which sugars\n
+12-25 07:05:11.995  3367  3959 I BestTest: FOOD photo slot=nutrition values=8 ingredients=312
+12-25 07:05:12.004  3367  3959 I BestTest: FOOD photo slot=ingredients values=8 ingredients=312
+12-25 07:05:12.064  3367  3959 I BestTest: FOOD scored id=l1798182312058 status=ok score=23 name=My scanned pack
+12-25 07:05:12.075  3367  3959 I BestTest: FOODOCR done {"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} ing=312
+12-25 07:05:12.080  3367  3454 D EGL_emulation: app_time_stats: avg=11997.39ms min=11997.39ms max=11997.39ms count=1
+12-25 07:05:12.451   534   629 D ActivityManager: freezing 1713 com.google.process.gservices
+12-25 07:05:12.961     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6807 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:13.012     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6810 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:13.237  3367  3454 D EGL_emulation: app_time_stats: avg=188.18ms min=43.27ms max=343.85ms count=5
+12-25 07:05:14.127   878   878 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 07:05:14.165   534   949 D OomAdjuster: Not killing cached processes
+12-25 07:05:15.938  6815  6815 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 07:05:15.938  6815  6815 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 07:05:15.967   143   143 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 07:05:15.967  6815  6816 I Gralloc4: mapper 4.x is not supported
+12-25 07:05:16.164     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-25 07:05:16.461     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6817 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 07:05:16.282   534   949 W ActivityTaskManager: callingPackage for (uid=2000, pid=6822) has no WPC
+12-25 07:05:16.284   878  1130 D KeyguardService: setOccluded(false)
+12-25 07:05:16.284   878  1130 D KeyguardViewMediator: setOccluded(false)
+12-25 07:05:16.284   878   878 D KeyguardViewMediator: handleSetOccluded(false)
+12-25 07:05:16.285   878   913 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-25 07:05:16.285   534   949 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 07:05:16.297  3367  3959 I BestTest: OPENED {"demo":true,"lite":false,"screen":"ask","sheet":"none","theme":"light","expand":-1}
+12-25 07:05:16.517  3367  3454 D EGL_emulation: app_time_stats: avg=3279.76ms min=3279.76ms max=3279.76ms count=1
+12-25 07:05:16.561   534   568 D ActivityManager: sync unfroze 5777 com.google.android.gms.ui for 3
+12-25 07:05:16.573  5777  5791 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10128; state: ENABLED
+12-25 07:05:16.614  5777  6827 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-25 07:05:17.401  3367  3388 I OpenGLRenderer: Davey! duration=754ms; Flags=0, FrameTimelineVsyncId=13406, IntendedVsync=220416491368, Vsync=220599824694, InputEventId=0, HandleInputStart=220602635545, AnimationStart=220602637639, PerformTraversalsStart=220603115719, DrawStart=220603269267, FrameDeadline=221099824674, FrameInterval=220602491351, FrameStartTime=16666666, SyncQueued=220603499579, SyncStart=220834559816, IssueDrawCommandsStart=220834586606, SwapBuffers=221294590666, FrameCompleted=221401917894, DequeueBufferDuration=2624, QueueBufferDuration=118436, GpuCompleted=221401917894, SwapBuffersCompleted=221298641990, DisplayPresentTime=0, CommandSubmissionCompleted=221294590666, 
+12-25 07:05:17.917   878   878 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 07:05:21.284   534   560 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-25 07:05:23.511   534  1680 D ActivityManager: sync unfroze 1713 com.google.process.gservices for 7
+12-25 07:05:24.127   878   878 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 07:05:26.108  1849  2660 I WorkerManager: dispose()
+12-25 07:05:26.109  1849  2660 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-25 07:05:26.572   534   629 D ActivityManager: freezing 5777 com.google.android.gms.ui
+12-25 07:05:31.343  6840  6840 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 07:05:31.343  6840  6840 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 07:05:31.372   143   143 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 07:05:31.372  6840  6841 I Gralloc4: mapper 4.x is not supported
+12-25 07:05:31.570     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-25 07:05:31.674   534  2247 W ActivityTaskManager: callingPackage for (uid=2000, pid=6844) has no WPC
+12-25 07:05:31.676   878  2252 D KeyguardService: setOccluded(false)
+12-25 07:05:31.676   878  2252 D KeyguardViewMediator: setOccluded(false)
+12-25 07:05:31.676   878   878 D KeyguardViewMediator: handleSetOccluded(false)
+12-25 07:05:31.676   534  2247 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 07:05:31.677   878   913 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-25 07:05:31.679  3367  3959 I BestTest: THEME dark
+12-25 07:05:31.679   534   560 D OomAdjuster: Not killing cached processes
+12-25 07:05:31.689  3367  3959 I BestTest: OPENED {"theme":"dark"}
+12-25 07:05:31.700  3367  3454 D EGL_emulation: app_time_stats: avg=3795.62ms min=180.81ms max=14297.93ms count=4
+12-25 07:05:31.947   878   952 D EGL_emulation: app_time_stats: avg=27805.75ms min=27805.75ms max=27805.75ms count=1
+12-25 07:05:32.634  3367  3367 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-25 07:05:32.763  3367  3765 I OpenGLRenderer: Davey! duration=937ms; Flags=0, FrameTimelineVsyncId=13530, IntendedVsync=235783157420, Vsync=235783157420, InputEventId=0, HandleInputStart=235784575923, AnimationStart=235784577795, PerformTraversalsStart=235785179704, DrawStart=235785363928, FrameDeadline=236033157410, FrameInterval=235784564636, FrameStartTime=16666666, SyncQueued=235785635682, SyncStart=235788587323, IssueDrawCommandsStart=235788620913, SwapBuffers=236709440382, FrameCompleted=236723891138, DequeueBufferDuration=3475, QueueBufferDuration=161951, GpuCompleted=236723891138, SwapBuffersCompleted=236709977731, DisplayPresentTime=0, CommandSubmissionCompleted=236709440382, 
+12-25 07:05:32.764  3367  3454 D EGL_emulation: app_time_stats: avg=532.01ms min=131.47ms max=932.54ms count=2
+12-25 07:05:32.999   878   952 D EGL_emulation: app_time_stats: avg=59421.55ms min=59421.55ms max=59421.55ms count=1
+12-25 07:05:33.364  2801  4086 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.365  2801  2801 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.365  3367  3765 I OpenGLRenderer: Davey! duration=1421ms; Flags=0, FrameTimelineVsyncId=13560, IntendedVsync=235816490752, Vsync=236699824050, InputEventId=0, HandleInputStart=236711851194, AnimationStart=236711853047, PerformTraversalsStart=236712490274, DrawStart=236712606036, FrameDeadline=237099824034, FrameInterval=236711556026, FrameStartTime=16666666, SyncQueued=236712819423, SyncStart=236841811615, IssueDrawCommandsStart=236841839657, SwapBuffers=237080330559, FrameCompleted=237366633154, DequeueBufferDuration=232778019, QueueBufferDuration=382509, GpuCompleted=237366633154, SwapBuffersCompleted=237314372126, DisplayPresentTime=0, CommandSubmissionCompleted=237080330559, 
+12-25 07:05:33.371  2801  2801 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.371  2801  2801 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-25 07:05:33.371  2801  2801 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.371  2801  2801 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.372  2801  2801 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.372  2801  2801 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #3 for com.android.voicemail.impl.ActivationTask@6c61433 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.374  2801  2801 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@6c61433 added [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.375  2801  2801 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4998 [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:33.375  2801  2801 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4998 millis [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:34.140   878   878 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 07:05:34.141   878   952 D EGL_emulation: app_time_stats: avg=1096.90ms min=51.73ms max=2142.08ms count=2
+12-25 07:05:38.082   534   568 D OomAdjuster: Not killing cached processes
+12-25 07:05:38.084  3367  3367 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.bestproduct.app.debug
+12-25 07:05:38.091  3367  6614 D TransportRuntime.CctTransportBackend: Making request to: https://firebaselogging.googleapis.com/v0cc/log/batch?format=json_proto3
+12-25 07:05:38.092   346  6850 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-25 07:05:38.093   346  6852 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-25 07:05:38.093   346  6851 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-25 07:05:38.094  5579  6849 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, mlkit.barcode.ui:-1
+12-25 07:05:38.100  5579  6849 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-25 07:05:38.103  5579  6849 I GmsDebugLogger: [73] 1801
+12-25 07:05:38.105  5579  6849 W ZappDownloader: No successful module downloads for requested features [vision.ocr, mlkit.barcode.ui].
+12-25 07:05:38.105  5579  6849 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-25 07:05:38.106  5579  6849 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-25 07:05:38.106  5579  6849 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui, vision.ocr]
+12-25 07:05:38.107  5579  6847 W Vision  : Request for optional module download of barcode_ui failed. Request again.
+12-25 07:05:38.107  5579  6847 W Vision  : Would have logged:
+12-25 07:05:38.107  5579  6847 W Vision  : # dsae@1f51b146
+12-25 07:05:38.107  5579  6847 W Vision  : Request for optional module download of ocr failed. Request again.
+12-25 07:05:38.107  5579  6847 W Vision  : Would have logged:
+12-25 07:05:38.107  5579  6847 W Vision  : # dsae@37884fe7
+12-25 07:05:38.107  5579  6847 I Vision  : Schedule retrying download barcode_ui,ocr at 242184 with backoff 80 seconds
+12-25 07:05:38.110   346  6852 I resolv  : res_nsend: used send_dg 176 terrno: 0
+12-25 07:05:38.110   346  6852 I resolv  : doQuery: rcode=0, ancount=8, return value=176
+12-25 07:05:38.117   346  6851 I resolv  : res_nsend: used send_dg 272 terrno: 0
+12-25 07:05:38.117   346  6851 I resolv  : doQuery: rcode=0, ancount=8, return value=272
+12-25 07:05:38.118  3367  6614 D TrafficStats: tagSocket(211) with statsTag=0xffffffff, statsUid=-1
+12-25 07:05:38.378  2801  4086 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@6c61433 [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.379  2801  2801 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-25 07:05:38.380  2801  4086 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.382  2801  4086 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-25 07:05:38.382  2801  4086 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-25 07:05:38.383  2801  4086 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-25 07:05:38.385  2801  6854 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-25 07:05:38.386  2801  6854 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-25 07:05:38.391  2801  6854 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-25 07:05:38.391  2801  6854 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-25 07:05:38.392  2801  4086 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.392  2801  4086 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.393  2801  4086 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.393  2801  4086 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-25 07:05:38.393  2801  4086 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-25 07:05:38.399  2801  6854 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-25 07:05:38.399  2801  6854 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-25 07:05:38.400  2801  4086 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.402  1097  1334 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-25 07:05:38.402  1097  1334 D SmsNumberUtils: destAddr is not formatted.
+12-25 07:05:38.402  1097  1334 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-25 07:05:38.405  2801  4086 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-25 07:05:38.687  3367  6614 I TransportRuntime.CctTransportBackend: Status Code: 200
+12-25 07:05:38.687  3367  6614 I TransportRuntime.CctTransportBackend: Content-Type: application/json; charset=UTF-8
+12-25 07:05:38.687  3367  6614 I TransportRuntime.CctTransportBackend: Content-Encoding: gzip
+12-25 07:05:38.906  2801  2801 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-25 07:05:38.966   878   878 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 07:05:39.239  5520  6722 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-25 07:05:41.737  6857  6857 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 07:05:41.738  6857  6857 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 07:05:41.764   143   143 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 07:05:41.764  6857  6858 I Gralloc4: mapper 4.x is not supported
+12-25 07:05:41.962     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-25 07:05:41.971   878   878 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 07:05:42.305     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6859 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

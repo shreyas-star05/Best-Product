@@ -6,6 +6,7 @@ A personal shopping research app for Android. You say what you need; Best Produc
 
 - **Ask** – type a need, like "65W charger for my phone and laptop". Best Product searches the web, reads the pages, and gives you three ranked lists: **Best buy**, **Value buy** and **Recommended** (picked for your profile). Each product gets a score out of 100 with a breakdown, red flags, pros and cons, a confidence badge and links to the stores. Use the sliders button to change what matters to you (price, quality, reviews, brand trust, tech). The lists re-rank straight away, with no new searches.
 - **Daily** – ranked lists of everyday items (staples, personal care, home care, breakfast, snacks), compared per kg, litre or 100 ml. Each category has Top rated, Best value, Cleanest and For you lists. Refresh them once a month.
+- **Food score** (inside Daily) – scan the barcode of any packed food, or photograph its label, and get a score out of 100 with the reasons, FSSAI's proposed warnings, additives, claims that don't hold up, and healthier packs of the same kind. Set food goals and allergies in Settings for personal warnings; they never change the score. It is the Barcode app's scoring engine (Nutri-Score 2023, ingredients, additives, NOVA) and needs no key.
 - **Finder** – Smartprix-style filters for bigger buys. It starts with air conditioners and standing desks. Filter by specs and must-haves, or type what you want in plain words ("quiet 1.5 ton inverter under 45k"), then compare up to 4 side by side.
 - **Offers** – opens **Better Offer** with the product filled in, which finds the best price with your cards and the current bank offers.
 
@@ -34,6 +35,7 @@ In the app, tap the profile button (top right), paste each key, tap **Save**, th
 
 - Keys are saved on your phone, encrypted with the Android Keystore. They are only sent to Google and Tavily, and the app screens never see them.
 - Your searches, and the profile you fill in for Recommended, go to Google Gemini and Tavily to do the research. Nothing else leaves the phone.
+- Food score looks packs up in Open Food Facts (the barcode or the name goes there, nothing about you). Label photos are read on the phone and not kept.
 - Lists, history and settings are stored on the phone only. Android backup is turned off for this app.
 
 ## How the score works
@@ -55,3 +57,5 @@ GitHub Actions builds the app on every push to `main` (`.github/workflows/build.
 - **emulator** installs the test build on an Android 14 emulator, screenshots every screen in the light and night looks, and checks the Android side end to end (`ci/emulator-check.sh`). Results go to the `ci-results-api34-guestgpu` branch.
 
 The app is a Kotlin shell with its screens in `app/src/main/assets/www` (HTML, CSS and JavaScript, shown in a WebView). Requires JDK 17; `./gradlew assembleRelease`.
+
+Food score's engine lives in `app/src/main/assets/www/js/food/engine` and is copied from the [Barcode](https://github.com/shreyas-star05/Barcode) app; change it there first. Product data: Open Food Facts contributors (Open Database License).

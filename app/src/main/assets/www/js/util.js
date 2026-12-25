@@ -139,6 +139,8 @@ window.J = window.J || {};
     headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
     wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    barcode: '<path d="M4 6v12M7.5 6v12M11 6v12M13.5 6v12M17 6v12M20 6v12"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     chair: '<path d="M7 3h10v9H7zM5 12h14M8 12v9M16 12v9M8 17h8"/>',
   };
   J.icon = (name, size, extra) => `<svg width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" ${P} aria-hidden="true"${extra ? ' ' + extra : ''}>${ICONS[name] || ''}</svg>`;

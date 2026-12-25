@@ -110,6 +110,44 @@ for svc in tavily gemini; do
 done
 need "self test"
 
+# ---- Food score: sample screens, a real pack from Open Food Facts, and label photos read on the phone ----
+go --es sheet none --es theme light --es food home; shot 30-food-home 4
+go --es food sample; shot 31-food-result 4
+go --es food label; shot 32-food-label 4
+go --es theme dark --es food sample; shot 33-food-result-dark 4
+go --es theme light --es food home; sleep 2
+need "food screens"
+A logcat -c || true
+CODE=$(curl -s -m 40 -A "BestProduct-CI/1.0" "https://world.openfoodfacts.org/api/v2/search?countries_tags=en:india&categories_tags=en:biscuits&fields=code,nutriments&page_size=20&sort_by=unique_scans_n" \
+  | python3 -c 'import json,sys
+for p in json.load(sys.stdin).get("products", []):
+    n = p.get("nutriments", {})
+    if all(k in n for k in ("energy-kcal_100g","sugars_100g","fat_100g","saturated-fat_100g")) and p.get("code","").isdigit() and len(p["code"]) == 13:
+        print(p["code"]); break' 2>/dev/null)
+if [ -n "$CODE" ]; then
+  go --es foodcode "$CODE"
+  if waitlog "FOOD scored id=b$CODE" 60; then note "real pack scored on the phone: $(logs | grep -o "FOOD scored id=b$CODE.*" | head -1 | cut -c1-120)"
+  elif logs | grep -q "FOOD lookup code=$CODE status=offline"; then note "warning: Open Food Facts could not be reached from the emulator"
+  else problem "real pack $CODE was not scored: $(logs | grep -o 'FOOD lookup.*' | head -1)"; fi
+  shot 34-food-real-pack 6
+else
+  note "warning: Open Food Facts did not answer the CI machine, so no real pack was tried"
+fi
+for img in biscuit noodles; do
+  A logcat -c || true
+  A push "tests/labels/$img-label.jpg" "/data/local/tmp/$img-label.jpg" > /dev/null 2>&1
+  A shell "run-as $PKG sh -c 'mkdir -p files && cat /data/local/tmp/$img-label.jpg > files/$img-label.jpg'" || problem "could not place the $img test photo"
+  go --es ocrfile "$img-label.jpg"
+  if waitlog "FOODOCR done" 60; then
+    l=$(logs | grep -o "FOODOCR done.*" | head -1); note "label photo '$img' read on the phone: $(echo "$l" | cut -c1-260)"
+    echo "$l" | python3 -c 'import sys,re,json
+t=sys.stdin.read(); n=json.loads(re.search(r"\{.*?\}", t).group(0)); ing=int(re.search(r"ing=(\d+)", t).group(1))
+sys.exit(0 if len(n) >= 6 and n.get("energyKcal", 0) > 300 and ing > 40 else 1)' || problem "label photo '$img' was not read well enough"
+  else problem "label photo '$img' was not read: $(logs | grep -o 'FOODOCR.*' | head -1)"; fi
+  shot "35-food-photo-$img" 3
+done
+need "food score"
+
 # ---- Last: the full glass look (software GPU, may be slow) ----
 go --ez lite false --ez demo true --es theme light --es screen ask --es sheet none --ei expand -1; shot 20-ask-glass 15
 go --es theme dark; shot 21-ask-glass-dark 10

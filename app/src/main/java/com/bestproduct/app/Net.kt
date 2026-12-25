@@ -2,6 +2,7 @@ package com.bestproduct.app
 
 import android.content.Context
 import android.util.Log
+import android.webkit.WebResourceResponse
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -10,10 +11,11 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * The only two places Best Product talks to on the internet, each with your own free key:
- *  - Gemini (Google AI) for reading and scoring, and
- *  - Tavily for web search.
- * The page asks for a call by kind; the key is added here, so it never reaches the page.
+ * The only places Best Product talks to on the internet:
+ *  - Gemini (Google AI) for reading and scoring, with your own free key,
+ *  - Tavily for web search, with your own free key, and
+ *  - Open Food Facts for Food score: product details and photos, no key.
+ * The page asks for a call by kind; the keys are added here, so they never reach the page.
  */
 object Net {
     private const val TAG = "BestProduct"
@@ -43,6 +45,11 @@ object Net {
                         val body = payload.optJSONObject("body")?.toString() ?: return@execute done(fail("empty request"))
                         http("POST", TAVILY, mapOf("Authorization" to "Bearer $key"), body)
                     }
+                    "off.get" -> {
+                        val url = payload.optString("url")
+                        if (!foodHost(url)) return@execute done(fail("blocked"))
+                        http("GET", url, mapOf("User-Agent" to FOOD_UA), null, 25_000)
+                    }
                     else -> fail("unknown request")
                 }
             } catch (e: Exception) {
@@ -53,16 +60,49 @@ object Net {
         }
     }
 
+    /** Open Food Facts asks every app to say who it is. */
+    private const val FOOD_UA = "BestProduct/1.0 (Android; github.com/shreyas-star05/Best-Product)"
+
+    private fun foodHost(url: String): Boolean = try {
+        val u = URL(url)
+        val h = u.host.lowercase()
+        u.protocol == "https" && (h == "openfoodfacts.org" || h.endsWith(".openfoodfacts.org"))
+    } catch (e: Exception) {
+        false
+    }
+
+    /** A pack photo from Open Food Facts, for the page. Runs on the WebView's own background thread. */
+    fun foodPhoto(url: String): WebResourceResponse {
+        val empty = WebResourceResponse("image/jpeg", null, null)
+        if (!foodHost(url)) return empty
+        return try {
+            val c = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                setRequestProperty("User-Agent", FOOD_UA)
+            }
+            if (c.responseCode !in 200..299) {
+                c.disconnect()
+                return empty
+            }
+            val type = c.contentType?.substringBefore(';')?.trim()?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
+            WebResourceResponse(type, null, c.inputStream)
+        } catch (e: Exception) {
+            Log.w(TAG, "pack photo failed: ${e.javaClass.simpleName}")
+            empty
+        }
+    }
+
     private fun missing(kind: String) = fail("Add your $kind key in Settings first.").put("missingKey", kind)
 
     private fun fail(msg: String) = JSONObject().put("ok", false).put("status", 0).put("error", msg)
 
-    private fun http(method: String, url: String, headers: Map<String, String>, body: String?): JSONObject {
+    private fun http(method: String, url: String, headers: Map<String, String>, body: String?, readMs: Int = 150_000): JSONObject {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
             c.connectTimeout = 20_000
-            c.readTimeout = 150_000
+            c.readTimeout = readMs
             c.setRequestProperty("Accept", "application/json")
             for ((k, v) in headers) c.setRequestProperty(k, v)
             if (body != null) {

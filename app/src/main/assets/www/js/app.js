@@ -27,6 +27,7 @@
     tab: 'ask', sheet: null, open: {}, demo: false, night: false, themeOverride: null, keyTest: null,
     ask: { draft: '', running: false, runningQuery: '', step: 0, stepDetail: '', error: '', result: null, field: 'best', token: 0 },
     daily: { aisle: null, cat: null, list: 'top', tag: null, running: null, step: 0, stepDetail: '', error: '' },
+    food: J.state0Food(),
     finder: { cat: null, filters: J.emptyFilters(), sort: 'score', compare: [], running: null, step: 0, stepDetail: '', error: '', nl: '', nlBusy: false },
   };
 
@@ -101,6 +102,7 @@
   let lastView = '';
   function viewKey() {
     const s = J.state;
+    if (s.tab === 'daily' && s.food.view) return 'food:' + s.food.view + (s.food.view === 'result' ? s.food.id : '');
     if (s.tab === 'daily') return 'daily:' + (s.daily.cat || s.daily.aisle || '');
     if (s.tab === 'finder') return 'finder:' + (s.finder.cat || '');
     if (s.tab === 'ask') return 'ask:' + (s.ask.result ? s.ask.result.id : s.ask.running ? 'run' : '');
@@ -391,7 +393,7 @@
     tab(el) {
       const t = el.dataset.t;
       if (J.state.tab === t) {
-        if (t === 'daily') { J.state.daily.cat = null; J.state.daily.aisle = null; }
+        if (t === 'daily') { J.state.daily.cat = null; J.state.daily.aisle = null; J.state.food = J.state0Food(); }
         if (t === 'finder') J.state.finder.cat = null;
       }
       J.state.tab = t;
@@ -546,9 +548,12 @@
     offerCopy(el) { const o = J.store.get('offers', [])[Number(el.dataset.i)]; if (o) { J.native.copy(o.name); J.toast('Copied.'); } },
     offerOpen(el) { const o = J.store.get('offers', [])[Number(el.dataset.i)]; if (o) openInBetterOffer(o); },
     resetPriorities() { J.saveSettings({ priorities: J.score.defaultPriorities }); J.render(); },
+    foodStart() { J.state.tab = 'daily'; J.actions.foodHome(); },
     sampleLists() { J.state.demo = true; J.bump(); J.toast('Showing sample lists.'); J.render(); },
   };
-  J.actions = A;
+  J.actions = Object.assign(A, J.foodActions);
+  J.shareToClaude = shareToClaude;
+  J.sendToOffers = sendToOffers;
 
   const CHANGE = {
     profile(el) { J.saveProfile({ [el.dataset.k]: el.value.trim() }); },
@@ -572,6 +577,8 @@
       filtersChanged();
     },
   };
+
+  Object.assign(CHANGE, J.foodChange);
 
   let prTimer = null;
   const INPUT = {
@@ -609,12 +616,14 @@
     const el = ev.target;
     if (el.id === 'askInput') { J.state.ask.draft = el.value; grow(el); return; }
     if (el.id === 'nlInput') { J.state.finder.nl = el.value; return; }
+    if (el.id === 'foodCode') { J.state.food.typed = el.value; return; }
     const d = el.closest && el.closest('[data-input]');
     if (d && INPUT[d.dataset.input]) INPUT[d.dataset.input](d);
   });
   document.addEventListener('keydown', (ev) => {
     const el = ev.target;
     if (ev.key === 'Enter' && !ev.shiftKey && el.id === 'askInput') { ev.preventDefault(); el.blur(); J.runAsk(el.value); return; }
+    if (ev.key === 'Enter' && el.id === 'foodCode') { ev.preventDefault(); el.blur(); J.foodLookup(el.value); return; }
     if (ev.key === 'Enter' && el.id === 'nlInput') { ev.preventDefault(); el.blur(); nlApply(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button' && el.dataset.act) {
       ev.preventDefault();
@@ -626,6 +635,7 @@
   J.back = function () {
     const s = J.state;
     if (s.sheet) { s.sheet = null; J.render(); return true; }
+    if (s.tab === 'daily' && s.food.view) return J.foodBack();
     if (s.tab === 'daily' && s.daily.cat) { s.daily.cat = null; J.render(); return true; }
     if (s.tab === 'daily' && s.daily.aisle) { s.daily.aisle = null; J.render(); return true; }
     if (s.tab === 'finder' && s.finder.cat) { s.finder.cat = null; J.render(); return true; }
@@ -651,6 +661,11 @@
       if (o.screen === 'daily' && !o.cat) Object.assign(J.state.daily, { aisle: null, cat: null });
       if (o.screen === 'finder') J.state.finder.cat = o.cat && J.finderCat(o.cat) ? o.cat : null;
     }
+    if (o.screen) J.state.food = J.state0Food();
+    if (o.food === 'home') { J.state.tab = 'daily'; Object.assign(J.state.food, { view: 'home' }); }
+    if (o.food === 'sample' || o.food === 'label') { J.state.tab = 'daily'; const p = JSON.parse(JSON.stringify(J.SAMPLE.food)); Object.assign(J.state.food, o.food === 'sample' ? { view: 'result', product: p, id: 'b' + p.barcode } : { view: 'label', note: 'Sample label', draft: { product: p, shots: {}, got: {} } }); }
+    if (o.foodcode) { J.state.tab = 'daily'; setTimeout(() => J.foodLookup(String(o.foodcode)), 50); }
+    if (o.foodocr) { J.state.tab = 'daily'; setTimeout(() => foodOcrTest(o.foodocr), 50); }
     if (o.field) J.state.ask.field = o.field;
     if (o.sheet !== undefined) J.state.sheet = o.sheet && J.sheets[o.sheet] ? o.sheet : null;
     if (o.sheet === 'compare' && J.state.finder.cat) {
@@ -679,6 +694,17 @@
     }
     if (o.selftest && J.native.info.debug) selfTest();
     J.applyTheme();
+  }
+
+  /* Test build only: a label photo read by the phone goes through the same steps as a real one. */
+  function foodOcrTest(r) {
+    J.actions.foodLabel();
+    if (!r.ok) { J.native.log('FOODOCR failed ' + r.error); return; }
+    J.foodUsePhoto('nutrition', r);
+    J.foodUsePhoto('ingredients', r);
+    J.actions.foodScore();
+    const p = J.state.food.product;
+    J.native.log('FOODOCR done ' + JSON.stringify(p ? p.n : {}) + ' ing=' + String((p && p.ingredientsText) || '').length);
   }
 
   /* Test build only: checks the Android side end to end (bridge, encrypted keys, both web services).

@@ -67,6 +67,8 @@
         <div class="field"><span class="flabel">Skin type</span>${chipSet('pfSkin', J.SKIN, p.skinType, false)}</div>
         ${input('hair', 'Hair', 'e.g. oily scalp, dandruff')}
         <div class="field"><span class="flabel">Food</span>${chipSet('pfFood', J.FOOD, p.food || 'Any', false)}</div>
+        <div class="field"><span class="flabel">Food goals, for Food score</span><div class="chips">${Object.entries(J.food.GOALS).map(([k, l]) => `<button class="chip${(p.goals || []).indexOf(k) >= 0 ? ' on' : ''}" data-act="pfGoal" data-v="${k}">${E(l)}</button>`).join('')}</div></div>
+        <div class="field"><span class="flabel">Warn me about</span><div class="chips">${Object.entries(J.food.ALLERGENS).map(([k, x]) => `<button class="chip${(p.allergies || []).indexOf(k) >= 0 ? ' on' : ''}" data-act="pfAllergy" data-v="${k}">${E(x.label)}</button>`).join('')}</div></div>
         ${input('avoidIngredients', 'Ingredients to avoid', 'e.g. palm oil, SLS, fragrance')}
         ${input('avoidBrands', 'Brands to avoid', 'comma separated')}
         <div class="field"><span class="flabel">Stores you buy from</span>${chipSet('pfStore', J.STORES, p.stores || [], true)}</div>

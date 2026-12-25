@@ -64,6 +64,22 @@
         if (/turn a shopper/.test(p.body.systemInstruction ? p.body.systemInstruction.parts[0].text : '')) return send(id, gem({ priceMax: 45000, enums: [{ field: 'tonnage', values: ['1.5'] }], maxs: [{ field: 'noiseDb', value: 36 }], musts: ['inverter'], sort: 'score' }));
         return send(id, gem({ products: [] }));
       }
+      if (kind === 'off.get') {
+        const food = (code, name, n, extra) => Object.assign({ code, product_name: name, brands: 'Sample', quantity: '100 g', categories_tags: ['en:biscuits'], categories_hierarchy: ['en:snacks', 'en:biscuits'], lang: 'en', completeness: 0.9,
+          nutriments: { 'energy-kcal_100g': n[0], sugars_100g: n[1], fat_100g: n[2], 'saturated-fat_100g': n[3], sodium_100g: n[4], proteins_100g: n[5], fiber_100g: n[6], carbohydrates_100g: n[7] } }, extra || {});
+        const glucose = food('8901063142107', 'Glucose biscuits', [451, 25, 13, 6.4, 0.26, 7, 1, 77], { ingredients_text_en: 'Wheat Flour (68%), Sugar, Palm Oil, Invert Sugar Syrup, Leavening Agents [503(ii), 500(ii)], Milk Solids, Salt, Emulsifiers [322, 471]. Contains Wheat, Milk.' });
+        const oats = food('8901063142114', 'Oats biscuits', [420, 4, 12, 1.5, 0.12, 12, 9, 60], { ingredients_text_en: 'Rolled Oats (80%), Sunflower Oil, Jaggery, Salt.' });
+        const u = String(p.url);
+        if (u.indexOf('/product/8901063142107') > 0) return send(id, { ok: true, status: 200, body: JSON.stringify({ status: 1, product: glucose }) });
+        if (u.indexOf('/product/') > 0) return send(id, { ok: false, status: 404, body: '{"status":0}' });
+        return send(id, { ok: true, status: 200, body: JSON.stringify({ products: [glucose, oats] }) });
+      }
+      if (kind === 'food.scan') return send(id, window.__scan || { ok: true, code: '8901063142107' });
+      if (kind === 'food.label') {
+        const line = (t, y) => ({ text: t, box: [20, y, 620, y + 24], words: t.split(' ').map((w, i) => ({ text: w, box: [20 + i * 120, y, 120 + i * 120, y + 24] })) });
+        const L = ['Nutritional Information per 100 g', 'Energy (kcal) 389', 'Protein (g) 13', 'Carbohydrate (g) 66', 'Total Sugars (g) 1', 'Total Fat (g) 7', 'Saturated Fat (g) 1.2', 'Dietary Fibre (g) 10', 'Sodium (mg) 2', 'Ingredients: Rolled Oats (100%).'].map((t, i) => line(t, 20 + i * 34));
+        return send(id, { ok: true, w: 640, h: 400, preview: '', ocr: { text: L.map((l) => l.text).join('\n'), blocks: [{ lines: L }] } });
+      }
       send(id, { ok: false, status: 0, error: 'unknown' });
     },
     openUrl(u) { window.__opened.push(u); return true; },

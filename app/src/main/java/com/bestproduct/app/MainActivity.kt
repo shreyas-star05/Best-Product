@@ -17,15 +17,24 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * Hosts the app screens (assets/www) and gives them what a web page can't do on its own:
- * research calls with your keys (Net.kt), opening links and apps, sharing to Claude and
- * receiving products shared from Amazon, Flipkart and other apps.
+ * research calls with your keys (Net.kt), opening links and apps, sharing to Claude,
+ * receiving products shared from Amazon, Flipkart and other apps, and the barcode scanner
+ * and label photos for Food score.
  */
 class MainActivity : ComponentActivity() {
 
@@ -35,6 +44,7 @@ class MainActivity : ComponentActivity() {
         private const val LIGHT_BG = "#EEF2FF"
         private const val DARK_BG = "#0B1020"
         private val restarts = mutableListOf<Long>()
+        private val work = Executors.newSingleThreadExecutor()
     }
 
     private lateinit var root: FrameLayout
@@ -44,6 +54,17 @@ class MainActivity : ComponentActivity() {
     @Volatile private var insetTop = 0f
     @Volatile private var insetBottom = 0f
     @Volatile private var keyboardOpen = false
+
+    // A label photo being taken or picked: the request it answers, and the camera's file.
+    private data class Shot(val id: String, val file: File?)
+    @Volatile private var shot: Shot? = null
+
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = shot?.file
+        onPhoto(if (ok && f != null) FileProvider.getUriForFile(this, "$packageName.files", f) else null)
+    }
+
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> onPhoto(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -144,6 +165,19 @@ class MainActivity : ComponentActivity() {
         if (i.hasExtra("expand")) launch.put("expand", i.getIntExtra("expand", 0))
         if (i.hasExtra("field")) launch.put("field", i.getStringExtra("field"))
         if (i.getBooleanExtra("selftest", false)) launch.put("selftest", true)
+        i.getStringExtra("food")?.let { launch.put("food", it) }
+        i.getStringExtra("foodcode")?.let { launch.put("foodcode", it) }
+        // A test picture the CI check put in the app's files, read like a label photo.
+        i.getStringExtra("ocrfile")?.let { name ->
+            work.execute {
+                val r = try {
+                    LabelReader.read(this, Uri.fromFile(File(filesDir, name)))
+                } catch (e: Throwable) {
+                    JSONObject().put("ok", false).put("error", e.toString())
+                }
+                emit("open", JSONObject().put("foodocr", r).toString())
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -189,6 +223,81 @@ class MainActivity : ComponentActivity() {
             }
         }
         return true
+    }
+
+    // ---------------- Food score: scanner and label photos ----------------
+
+    private fun answer(id: String, o: JSONObject) = emit("net", o.put("id", id).toString())
+
+    private fun no(error: String) = JSONObject().put("ok", false).put("error", error)
+
+    /** Google's own scanner screen. It needs no camera permission. */
+    private fun scan(id: String) {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128, Barcode.FORMAT_ITF)
+            .enableAutoZoom()
+            .build()
+        runOnUiThread {
+            try {
+                GmsBarcodeScanning.getClient(this, options).startScan()
+                    .addOnSuccessListener { b ->
+                        val code = b.rawValue.orEmpty()
+                        answer(id, if (code.isEmpty()) no("empty") else JSONObject().put("ok", true).put("code", code))
+                    }
+                    .addOnCanceledListener { answer(id, no("cancelled")) }
+                    .addOnFailureListener { e ->
+                        Log.w(TAG, "scanner failed", e)
+                        val m = e.message.orEmpty()
+                        answer(id, no(if (m.contains("download", true) || m.contains("not available", true) || m.contains("module", true)) "no-scanner" else m.ifEmpty { "failed" }))
+                    }
+            } catch (e: Exception) {
+                Log.w(TAG, "scanner unavailable", e)
+                answer(id, no("no-scanner"))
+            }
+        }
+    }
+
+    private fun labelPhoto(id: String, source: String) {
+        shot?.let { answer(it.id, no("cancelled")) }
+        runOnUiThread {
+            try {
+                if (source == "gallery") {
+                    shot = Shot(id, null)
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                } else {
+                    val dir = File(cacheDir, "photos").apply { mkdirs() }
+                    dir.listFiles()?.forEach { it.delete() }
+                    val f = File(dir, "label-${System.currentTimeMillis()}.jpg")
+                    shot = Shot(id, f)
+                    takePicture.launch(FileProvider.getUriForFile(this, "$packageName.files", f))
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "photo failed", e)
+                shot = null
+                answer(id, no(e.message ?: "failed"))
+            }
+        }
+    }
+
+    private fun onPhoto(uri: Uri?) {
+        val s = shot ?: return
+        shot = null
+        if (uri == null) {
+            s.file?.delete()
+            answer(s.id, no("cancelled"))
+            return
+        }
+        work.execute {
+            val r = try {
+                LabelReader.read(this, uri)
+            } catch (e: Throwable) {
+                Log.w(TAG, "reading the photo failed", e)
+                no(e.message ?: "couldn't read the photo")
+            } finally {
+                s.file?.delete() // read on the phone and not kept
+            }
+            answer(s.id, r)
+        }
     }
 
     private fun shareText(text: String, target: String): String {
@@ -257,7 +366,11 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 JSONObject()
             }
-            Net.call(this@MainActivity, kind, p) { r -> emit("net", r.put("id", id).toString()) }
+            when (kind) {
+                "food.scan" -> scan(id)
+                "food.label" -> labelPhoto(id, p.optString("source"))
+                else -> Net.call(this@MainActivity, kind, p) { r -> emit("net", r.put("id", id).toString()) }
+            }
         }
 
         @JavascriptInterface

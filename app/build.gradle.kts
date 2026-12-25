@@ -32,12 +32,19 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("bestproduct")
             resValue("string", "app_name", "Best Product")
+            // Phones only (64- and 32-bit ARM), which keeps the APK smaller.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
         debug {
             // Separate test app for the CI emulator check; it can load sample data.
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("bestproduct")
             resValue("string", "app_name", "Best Product test")
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
     }
 
@@ -66,4 +73,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.webkit:webkit:1.12.1")
+    // Food score: barcode scanner screen from Google Play services (no camera permission needed)
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // Food score: label photos read on the phone, models inside the app so it works offline
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
 }

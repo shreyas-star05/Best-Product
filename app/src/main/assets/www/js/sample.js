@@ -85,4 +85,7 @@
       ],
     },
   };
+  J.SAMPLE.food = { barcode: '8900000000017', name: 'Masala instant noodles', brand: 'Sample', quantity: '70 g', unit: 'g', source: 'off', category: 'en:instant-noodles',
+    n: { energyKcal: 427, protein: 8.6, carbs: 63.5, sugars: 2.6, addedSugars: 1, fat: 15.3, satFat: 7.5, transFat: 0.1, fibre: 2.6, sodiumMg: 1230 }, claims: ['no_msg'],
+    ingredientsText: 'Noodles: Refined Wheat Flour (Maida) (60%), Edible Vegetable Oil (Palmolein), Salt, Thickeners (508, 412), Acidity Regulators (501(i), 500(i)). Tastemaker: Mixed Spices (28.2%) [Onion Powder, Coriander, Chilli Powder, Turmeric], Hydrolysed Groundnut Protein, Sugar, Salt, Flavour Enhancer (635), Starch, Colour (150d). CONTAINS WHEAT, NUT.' };
 })();

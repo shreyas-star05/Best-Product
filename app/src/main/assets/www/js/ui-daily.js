@@ -18,6 +18,7 @@
 
   J.views.daily = function () {
     const d = J.state.daily;
+    if (J.state.food.view) return J.views.food();
     if (d.cat) return J.views.dailyCat(J.cat(d.cat));
     if (d.aisle) return J.views.dailyAisle(J.AISLES.find((a) => a.id === d.aisle));
     const tile = (a) => `<button class="tile glass${a.tall ? ' tall' : ''}" data-act="aisle" data-id="${a.id}">
@@ -30,6 +31,7 @@
     const A = J.AISLES;
     return `<div class="stack fade-in">
       <div style="margin:2px 4px 4px"><h2 class="h1">Daily</h2><span class="small muted">Everyday lists, refreshed monthly</span></div>
+      <button class="tile glass wide foodtile" data-act="foodStart"><span class="ico green">${J.icon('barcode', 20)}</span><span class="grow stack" style="gap:2px"><span class="tname">Food score</span><span class="tdesc">Scan a pack to see how good it is, and why</span></span>${J.icon('right', 18)}</button>
       <div class="bento">
         ${tile(A[0])}${tile(A[1])}${tile(A[2])}
         <button class="tile glass wide" data-act="openBetterOffer">

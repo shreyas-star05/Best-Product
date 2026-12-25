@@ -18,11 +18,12 @@ import java.io.IOException
 
 /**
  * Best Product's screens are web pages inside the APK (assets/www), shown in a WebView.
- * The page itself never loads anything from the internet: all research calls go through
- * the native bridge (Net.kt), which adds your keys on the phone.
+ * The page itself never loads anything from the internet: research calls go through the native
+ * bridge (Net.kt), which adds your keys on the phone, and pack photos for Food score are fetched by Net.kt too.
  */
 object Web {
     const val HOST = "appassets.androidplatform.net"
+    private val PHOTO_HOSTS = setOf("images.openfoodfacts.org", "static.openfoodfacts.org")
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     fun setup(ctx: Context, web: WebView, bridge: Any, name: String, onOutside: (String) -> Unit, onGone: () -> Unit) {
@@ -39,7 +40,7 @@ object Web {
             builtInZoomControls = false
             displayZoomControls = false
             setSupportMultipleWindows(false)
-            blockNetworkImage = true
+            blockNetworkImage = false
             textZoom = textZoomFor(ctx)
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -53,7 +54,8 @@ object Web {
         web.webViewClient = object : WebViewClientCompat() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (request.url.host == HOST) return loader.shouldInterceptRequest(request.url)
-                // Nothing outside the app's own files is loaded inside the page.
+                if (request.method == "GET" && request.url.scheme == "https" && request.url.host in PHOTO_HOSTS) return Net.foodPhoto(request.url.toString())
+                // Nothing else outside the app's own files is loaded inside the page.
                 return WebResourceResponse("text/plain", "utf-8", null)
             }
 

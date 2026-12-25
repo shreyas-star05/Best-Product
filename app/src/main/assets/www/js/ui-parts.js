@@ -122,6 +122,7 @@
       ${ui.youtube(p)}
       ${ui.stores(p, o.kind)}
       <div class="actions">
+        ${o.kind === 'food' && !o.sample ? `<button class="btn sm" data-act="foodFind" data-ctx="${ctx}" data-id="${E(p.id)}">${J.icon('barcode', 16)} Food score</button>` : ''}
         <button class="btn primary sm" data-act="offers" data-ctx="${ctx}" data-id="${E(p.id)}">${J.icon('tag', 16)} Check offers</button>
         <button class="btn sm" data-act="claudeProduct" data-ctx="${ctx}" data-id="${E(p.id)}">${J.icon('sparkle', 16)} Deep dive in Claude</button>
         ${o.sample || (p._yt && (p._yt.loading || p._yt.verdict)) ? '' : `<button class="btn sm" data-act="youtube" data-ctx="${ctx}" data-id="${E(p.id)}">${J.icon('play', 16)} YouTube review</button>`}

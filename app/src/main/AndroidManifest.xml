@@ -2,12 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Research needs the internet: Gemini (Google AI) and Tavily search, called with your own free keys -->
+    <!-- Research: Gemini (Google AI) and Tavily search, called with your own free keys. Food score: Open Food Facts. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
         <!-- "Deep dive in Claude": hand a ready-made prompt to the Claude app if it is installed -->
         <package android:name="com.anthropic.claude" />
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="text/plain" />
@@ -29,6 +32,11 @@
         android:theme="@style/Theme.BestProduct"
         tools:targetApi="31">
 
+        <!-- Fetch the barcode scanner screen with the app, so the first scan is quick -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -46,5 +54,16 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Lets the phone's camera app save a label photo into this app's own folder -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

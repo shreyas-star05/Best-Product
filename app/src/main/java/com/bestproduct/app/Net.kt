@@ -13,7 +13,8 @@ import java.util.concurrent.Executors
 /**
  * The only places Best Product talks to on the internet:
  *  - Gemini (Google AI) for reading and scoring, with your own free key,
- *  - Tavily for web search, with your own free key, and
+ *  - Tavily for web search, with your own free key,
+ *  - Groq for a second AI that checks the pick, with your own free key, and
  *  - Open Food Facts for Food score: product details and photos, no key.
  * The page asks for a call by kind; the keys are added here, so they never reach the page.
  */
@@ -21,6 +22,7 @@ object Net {
     private const val TAG = "BestProduct"
     private const val GEMINI = "https://generativelanguage.googleapis.com/v1beta"
     private const val TAVILY = "https://api.tavily.com/search"
+    private const val GROQ = "https://api.groq.com/openai/v1/chat/completions"
     private const val MAX_BYTES = 6 * 1024 * 1024
     private val pool = Executors.newFixedThreadPool(4)
     private val modelName = Regex("^[a-z0-9][a-z0-9._-]{1,80}$")
@@ -44,6 +46,11 @@ object Net {
                         val key = Keys.get(ctx, "tavily") ?: return@execute done(missing("tavily"))
                         val body = payload.optJSONObject("body")?.toString() ?: return@execute done(fail("empty request"))
                         http("POST", TAVILY, mapOf("Authorization" to "Bearer $key"), body)
+                    }
+                    "groq.chat" -> {
+                        val key = Keys.get(ctx, "groq") ?: return@execute done(missing("groq"))
+                        val body = payload.optJSONObject("body")?.toString() ?: return@execute done(fail("empty request"))
+                        http("POST", GROQ, mapOf("Authorization" to "Bearer $key"), body, 90_000)
                     }
                     "off.get" -> {
                         val url = payload.optString("url")

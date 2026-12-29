@@ -133,24 +133,32 @@
         '- unit: how to compare price fairly: "piece", "kg", "litre", "100 g" or "100 ml"\n' +
         '- need: one sentence restating exactly what the shopper needs, using the profile where it matters\n' +
         '- mustHave: up to 4 must-have specs or properties\n- budgetINR: the budget in rupees if one was given\n' +
-        `- queries: exactly 4 web searches for India in ${year}: (1) expert reviews or comparisons, (2) Reddit India opinions, (3) Amazon.in and Flipkart ratings and prices, (4) YouTube reviews`,
+        `- product: the plain product words a shop search needs, with size or type but no budget words (e.g. "65W dual USB-C GaN charger")\n` +
+        `- queries: exactly 2 web searches for India in ${year}: (1) expert reviews or comparisons, (2) Reddit India opinions`,
       schema: {
         type: 'object',
         properties: {
           category: str, kind: { type: 'string', enum: J.KINDS }, unit: { type: 'string', enum: ['piece', 'kg', 'litre', '100 g', '100 ml'] },
-          need: str, mustHave: strs, budgetINR: num, queries: strs,
+          need: str, mustHave: strs, budgetINR: num, product: str, queries: strs,
         },
-        required: ['category', 'kind', 'unit', 'need', 'queries'],
+        required: ['category', 'kind', 'unit', 'need', 'product', 'queries'],
       },
       maxTokens: 1200,
     });
     halt();
     if (J.KINDS.indexOf(plan.kind) < 0) plan.kind = 'other';
-    let queries = (plan.queries || []).filter(Boolean).slice(0, 4);
-    if (queries.length < 2) queries = [`best ${query} India ${year} review`, `${query} reddit india`, `${query} amazon.in flipkart rating`];
+    // half of the searches are for what buyers say: the star ratings on Amazon and Flipkart
+    const what = plan.product || plan.category || query;
+    const under = J.isNum(plan.budgetINR) && plan.budgetINR > 0 ? ` under ₹${plan.budgetINR}` : '';
+    let queries = (plan.queries || []).filter(Boolean).slice(0, 2);
+    if (queries.length < 2) queries = [`best ${query} India ${year} review`, `${query} reddit india`];
+    const shops = [
+      { q: `${what}${under} best seller stars ratings bought in past month`, domains: ['amazon.in'] },
+      { q: `${what}${under} ratings and reviews price`, domains: ['flipkart.com'] },
+    ];
 
-    step(1, 'Searching reviews, Reddit, Amazon, Flipkart and YouTube');
-    const results = await J.ai.searchAll(queries, { max: 6 }, (d, n, found) => step(1, `Searched ${d} of ${n} · ${found} pages`));
+    step(1, 'Searching Amazon, Flipkart, reviews and Reddit');
+    const results = await J.ai.searchAll(shops.concat(queries), { max: 7 }, (d, n, found) => step(1, `Searched ${d} of ${n} · ${found} pages`));
     halt();
     if (!results.length) throw new Error('No useful pages came back. Try saying it another way.');
 
@@ -165,25 +173,106 @@
         'From the sources below, list 8 to 12 distinct products that fit this need and are sold in India, including good budget options. For each:\n' +
         `- quality and features (0-10): ${rubric}\n` +
         '- fit (0-10): how well it fits THIS shopper\'s need and profile; fitReasons: 1-3 short reasons.\n' +
+        '- meets: "yes" when the sources show it has every must-have, "no" when it clearly misses one, "unknown" otherwise.\n' +
+        '- edge: only if a source states a clear advantage over the others on something this shopper asked for, in under 8 words. Leave it out otherwise.\n' +
+        'Prefer products with many ratings on Amazon.in or Flipkart, and give their full names as listed there, with the size or model.\n' +
         RATING_RULES + '\n' +
         (plan.kind === 'personal_care' ? '- ingredients: key ingredients named in the sources; suitableFor: skin or hair types it suits (e.g. "Oily", "Dry", "Sensitive", "All").\n' : '') +
         (plan.kind === 'food' ? '- ingredients: key ingredients; veg: false if it is non-vegetarian.\n' : '') +
         'Also give quickTake: two plain sentences with the overall verdict for this shopper.\n\nSources:\n' + J.ai.pack(results, 44000),
-      schema: { type: 'object', properties: { quickTake: str, products: { type: 'array', items: productSchema() } }, required: ['products'] },
+      schema: { type: 'object', properties: { quickTake: str, products: { type: 'array', items: productSchema({ meets: { type: 'string', enum: ['yes', 'no', 'unknown'] }, edge: str }) } }, required: ['products'] },
       maxTokens: 12000,
     });
     halt();
     const products = dedupe(tidy(ext.products, results));
     if (!products.length) throw new Error("Couldn't find clear products in what came back. Try being a bit more specific.");
+    products.forEach((p, i) => { p.id = 'p' + (i + 1); });
 
-    step(3, 'Scoring');
+    step(3, 'Checking the ratings of the best ones');
+    await pipe.confirm(products, plan, results, (d) => step(3, d));
+    halt();
+
+    step(4, 'Scoring');
     const result = {
       id: J.uid(), at: Date.now(), query, plan, kind: plan.kind, unit: plan.unit, category: plan.category,
       quickTake: ext.quickTake || '', products,
       sources: results.map((r) => ({ title: r.title, url: r.url })), model: ext._model,
     };
-    J.native.log('ASK_DONE products=' + products.length + ' sources=' + results.length);
+    await pipe.decide(result, results, (d) => step(4, d));
+    halt();
+    J.native.log('ASK_DONE products=' + products.length + ' sources=' + results.length + ' check=' + (result.check ? result.check.by : 'none'));
     return result;
+  };
+
+  const scoreAll = (products, plan) => J.score.run(products, { kind: plan.kind, unit: plan.unit, priorities: J.settings().priorities, profile: J.settings().profile });
+
+  /* Looks up the leaders by name on Amazon and Flipkart, so the pick rests on their own star ratings and not on a blog's. */
+  pipe.confirm = async function (products, plan, results, say) {
+    const lead = J.pick.rank(scoreAll(products, plan), plan, null);
+    const list = lead.ranked.concat(lead.out.filter((x) => /rating/.test(x.why) && !x.p._cap)).slice(0, 4).map((x) => x.p);
+    if (!list.length) return;
+    let pages = [];
+    try {
+      pages = await J.ai.searchAll(list.map((p) => ({ q: `${p.name} rating out of 5 reviews price customers say`, domains: ['amazon.in', 'flipkart.com'] })), { max: 4 },
+        (d, n) => say(`Checked ratings of ${d} of ${n}`));
+      if (!pages.length) return;
+      const out = await J.ai.gen('read', {
+        system: SYSTEM,
+        prompt: 'For each product below, read what the shop pages say about exactly that product (same model and size, not a similar one). Return JSON: items, a list of ' +
+          '{id, rating (out of 5), reviewCount (number of ratings), priceINR, where ("Amazon.in" or "Flipkart"), complaints (up to 3 things several buyers complain about, short)}. ' +
+          'Leave a field out when no page states it for that product. When Amazon and Flipkart differ, use the one with more ratings.\n\nProducts:\n' +
+          list.map((p) => `${p.id}: ${p.name}${p.brand ? ' (' + p.brand + ')' : ''}`).join('\n') + '\n\nSources:\n' + J.ai.pack(pages, 30000),
+        schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { id: str, rating: num, reviewCount: int, priceINR: num, where: str, complaints: strs }, required: ['id'] } } }, required: ['items'] },
+        maxTokens: 2500,
+      });
+      (out.items || []).forEach((x) => {
+        const p = list.find((q) => q.id === x.id);
+        if (!p) return;
+        const r = J.toNum(x.rating); const n = J.toNum(x.reviewCount); const c = J.toNum(x.priceINR);
+        if (J.isNum(r) && r > 0 && r <= 5 && J.isNum(n) && n > 0) { p.rating = r; p.reviewCount = Math.round(n); p.ratingSource = x.where || p.ratingSource; p.confirmed = true; }
+        if (J.isNum(c) && c > 0) { p.priceINR = c; p.priceNote = x.where || p.priceNote; }
+        if (x.complaints && x.complaints.length) p.complaints = x.complaints.map((t) => J.trim(String(t), 90)).slice(0, 3);
+      });
+    } catch (e) {
+      J.native.log('CONFIRM_ERROR ' + (e.message || e));   // the first reading still stands
+    }
+    pages.forEach((x) => { if (!results.some((r) => r.url === x.url)) results.push(x); });
+  };
+
+  /* Makes the pick, then has a second AI try to knock it down. */
+  pipe.decide = async function (result, pages, say) {
+    const plan = result.plan;
+    const scored = scoreAll(result.products, plan);
+    const first = J.pick.rank(scored, plan, null);
+    const lead = first.ranked[0];
+    result.sources = pages.map((r) => ({ title: r.title, url: r.url }));
+    let check = null;
+    if (lead && first.ranked.length > 1) {
+      const brief = J.pick.brief({ sources: result.sources, _pages: pages }, first.ranked);
+      const ids = first.ranked.slice(0, 6).map((x) => x.id);
+      const ask = {
+        system: 'You are the second opinion in a shopping app for India. Another AI chose a product; your job is to find what it got wrong before the shopper pays. ' +
+          'Use only the evidence given. Many genuine ratings matter more than a slightly higher score. Reply with JSON only.',
+        prompt: `Shopper asked: ${result.query}\nNeed: ${plan.need}${plan.mustHave && plan.mustHave.length ? '\nMust have: ' + plan.mustHave.join('; ') : ''}${plan.budgetINR ? '\nBudget: ₹' + plan.budgetINR : ''}\n` +
+          `The other AI picked: ${lead.id} (${lead.p.name})\n\nCandidates:\n\n${brief}\n\n` +
+          'Return JSON: {"pick": the id you would buy, "reason": one plain sentence a shopper understands, "problems": [{"id", "problem": under 15 words, "severity": "high" for safety, fakes, or missing a must-have, "medium" for a complaint several buyers make, "low" otherwise, "quote": the exact words from the evidence above that show it}]}. ' +
+          'List only problems you can quote. Agree with the pick when it is right.',
+        maxTokens: 2200,
+      };
+      const groq = J.ai.hasKeys().groq;
+      try {
+        say(groq ? `${J.ai.SECOND_NAME} is checking the pick` : 'A second Gemini model is checking the pick');
+        const a = groq ? await J.ai.groq(ask) : await J.ai.gen('read', Object.assign({}, ask, {
+          schema: { type: 'object', properties: { pick: str, reason: str, problems: { type: 'array', items: { type: 'object', properties: { id: str, problem: str, severity: { type: 'string', enum: ['high', 'medium', 'low'] }, quote: str }, required: ['id', 'problem', 'severity', 'quote'] } } }, required: ['pick', 'reason'] },
+        }));
+        check = Object.assign(J.pick.honest(a, brief, ids), { by: groq ? J.ai.SECOND_NAME : 'a second Gemini model', other: groq });
+      } catch (e) {
+        result.checkError = e.message || String(e);
+        J.native.log('CHECK_ERROR ' + result.checkError);
+      }
+    }
+    result.check = check;
+    result.pick = J.pick.settle(scored, plan, check, lead && lead.id);
   };
 
   /* ---------- Daily ---------- */
@@ -320,6 +409,7 @@
       'Best buy:\n' + L.best.slice(0, 3).map((p, i) => line(p, 'best', i)).join('\n') +
       '\n\nValue buy:\n' + L.value.slice(0, 3).map((p, i) => line(p, 'value', i)).join('\n') +
       '\n\nRecommended for me:\n' + L.rec.slice(0, 3).map((p, i) => line(p, 'rec', i)).join('\n') +
+      (res.pick && res.pick.id ? '\n\nIts final pick: ' + ((res.products.find((p) => p.id === res.pick.id) || {}).name || '') + ` (${res.pick.tag})` : '') +
       '\n\nPlease check current prices and offers on Amazon.in and Flipkart, look at recent reviews (Reddit, YouTube), point out anything the app may have missed, and tell me your Best buy, Value buy and Recommended for me, with reasons.';
   };
   pipe.claudeProduct = function (p, context) {

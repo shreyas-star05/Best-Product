@@ -349,6 +349,14 @@
     } catch (e) {
       lines.push({ ok: false, text: 'Tavily: ' + e.message });
     }
+    if (J.ai.hasKeys().groq) {
+      try {
+        const g = await J.ai.groq({ system: 'Reply with JSON only.', prompt: 'Return {"ok": true} as JSON.', maxTokens: 300 });
+        lines.push({ ok: !!g, text: `Groq works. ${J.ai.SECOND_NAME} will check every pick.` });
+      } catch (e) {
+        lines.push({ ok: false, text: 'Groq: ' + e.message });
+      }
+    }
     J.state.keyTest = { busy: false, lines };
     J.native.log('KEYTEST ' + lines.map((l) => (l.ok ? 'ok' : 'fail')).join(','));
     renderSheet();
@@ -407,6 +415,7 @@
     closeSheet() { J.state.sheet = null; J.render(); },
 
     ask() { const ta = $('#askInput'); J.runAsk(ta ? ta.value : J.state.ask.draft); },
+    whyOut() { J.state.ask.whyOut = !J.state.ask.whyOut; J.render(); },
     reAsk() { if (J.state.ask.result) J.runAsk(J.state.ask.result.query); },
     example(el) {
       J.state.ask.draft = el.dataset.q;
@@ -524,6 +533,7 @@
       if (!v) { J.toast('Paste the key first.'); return; }
       if (kind === 'gemini' && !/^[A-Za-z0-9_\-]{20,}$/.test(v)) { J.toast("That doesn't look like a Gemini key. It usually starts with AIza.", 3500); return; }
       if (kind === 'tavily' && !/^tvly-/.test(v)) { J.toast('Tavily keys start with tvly-. Check you copied all of it.', 3500); return; }
+      if (kind === 'groq' && !/^gsk_/.test(v)) { J.toast('Groq keys start with gsk_. Check you copied all of it.', 3500); return; }
       const ok = J.native.setKey(kind, v);
       if (kind === 'gemini') J.saveSettings({ readModel: '', verdictModel: '' });
       J.toast(ok ? 'Key saved on this phone.' : "Couldn't save the key. Try again.");

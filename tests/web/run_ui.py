@@ -44,6 +44,7 @@ with sync_playwright() as p:
     # ---------- Part 1: sample data, light ----------
     ctx, pg, errs = page_with(b, {"demo": True}, {})
     shot(pg, "01-ask-light")
+    check(pg.locator(".pick").count() == 1 and "the one to buy" in pg.inner_text(".pick").lower(), "sample has no final pick")
     check(pg.locator(".pcard").count() == 5, f"ask best list should show 5 cards, got {pg.locator('.pcard').count()}")
     act(pg, ".pcard .pmain")
     shot(pg, "02-ask-expanded")
@@ -122,10 +123,20 @@ with sync_playwright() as p:
     check(stores[0]["url"] == "https://www.amazon.in/dp/TEST1" and stores[1]["url"] == "", "store URL check wrong")
     calls = [c["kind"] for c in pg.evaluate("window.__calls")]
     print("calls:", calls)
-    check(calls.count("tavily.search") == 4, "expected 4 searches")
+    searches = [c["payload"]["body"] for c in pg.evaluate("window.__calls") if c["kind"] == "tavily.search"]
+    print("searches:", [(s["query"][:50], s.get("include_domains")) for s in searches])
+    check(sum(1 for s in searches if s.get("include_domains") == ["amazon.in"]) == 1 and sum(1 for s in searches if s.get("include_domains") == ["flipkart.com"]) == 1, "Amazon and Flipkart were not searched on their own")
+    check(4 < len(searches) <= 8, f"expected 4 searches plus one for each leader, got {len(searches)}")
     models = [c["payload"].get("model") for c in pg.evaluate("window.__calls") if c["kind"] == "gemini.generate"]
     print("models used:", models)
-    check(models == ["gemini-3.5-flash-lite", "gemini-3.7-flash"], f"model pick wrong: {models}")
+    check(models == ["gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"], f"model pick wrong: {models}")
+    # the final pick, checked by a second Gemini model because there's no Groq key yet
+    pick = pg.evaluate("J.state.ask.result.pick"); top = pg.evaluate("J.state.ask.result.products.find(p => p.id === J.state.ask.result.pick.id)")
+    print("pick:", pick, "| check:", pg.evaluate("J.state.ask.result.check"))
+    check(top["name"] == "Test Charger A 65W" and top["reviewCount"] == 41250 and top["priceINR"] == 2399, f"the pick or its confirmed rating is wrong: {top['name']} {top.get('reviewCount')}")
+    box = pg.inner_text(".pick")
+    check("Test Charger A 65W" in box and "Well reviewed" in box and "A second Gemini model checked it and agrees" in box and "Plug is loose" in box, "final pick card wrong: " + box)
+    act(pg, '[data-act="whyOut"]'); check("Test Charger D cheap" in pg.inner_text(".pick"), "the ones left out are not explained"); shot(pg, "32b-pick-why")
     act(pg, ".pcard .pmain"); shot(pg, "33-real-expanded")
     act(pg, '[data-act="offers"]')
     print("opened:", pg.evaluate("window.__opened"), "copied:", pg.evaluate("window.__copied"))
@@ -171,6 +182,65 @@ with sync_playwright() as p:
     print("logs:", pg.evaluate("window.__logs"))
     check(not any("JSERROR" in l for l in pg.evaluate("window.__logs")), "JS errors logged")
     check(not errs, "console errors (flow): " + "; ".join(errs[:3]))
+    ctx.close()
+    # ---------- Part 2b: with a Groq key, the second AI is a different company's ----------
+    ctx, pg, errs = page_with(b, {}, {"gemini": "AIzaTESTKEY000000000000000", "tavily": "tvly-test"})
+    act(pg, "#profileBtn"); pg.fill("#key-groq", "wrong"); act(pg, '[data-act="saveKey"][data-k="groq"]')
+    check(not pg.evaluate("J.ai.hasKeys().groq"), "a wrong Groq key was saved")
+    pg.fill("#key-groq", "gsk_test000000"); act(pg, '[data-act="saveKey"][data-k="groq"]'); shot(pg, "42-keys-three")
+    check(pg.evaluate("J.ai.hasKeys().groq"), "the Groq key was not saved")
+    act(pg, '[data-act="testKeys"]'); pg.wait_for_timeout(1500)
+    check("Groq works" in pg.evaluate("JSON.stringify(J.state.keyTest)"), "Groq key test missing")
+    act(pg, '.sheet-panel [data-act="closeSheet"]')
+    pg.evaluate("window.__noFlipkart = true; window.__calls.length = 0")
+    pg.fill("#askInput", "65W charger for phone and laptop"); pg.press("#askInput", "Enter"); pg.wait_for_selector(".pick", timeout=15000); shot(pg, "43-pick-groq")
+    r = pg.evaluate("J.state.ask.result"); print("groq:", r["check"], r["pick"])
+    check(r["check"]["by"] == "GPT-OSS 120B" and r["pick"]["id"] == "p1" and r["check"]["problems"] == [], "a problem the second AI could not quote must not count")
+    check("GPT-OSS 120B checked it and agrees" in pg.inner_text(".pick"), "second AI not named")
+    check(any(c["kind"] == "tavily.search" and c["payload"]["body"]["query"].endswith("flipkart.com") for c in pg.evaluate("window.__calls")), "an empty store search should fall back to the whole web")
+    sent = [c for c in pg.evaluate("window.__calls") if c["kind"] == "groq.chat"][-1]["payload"]["body"]["messages"]
+    print("sent to the second AI:", sum(len(m["content"]) for m in sent), "characters")
+    check(sum(len(m["content"]) for m in sent) < 16000, "too much for Groq's free plan")
+    # it finds a real problem, in words that are on the page: the pick changes and says so
+    pg.evaluate("window.__second = { pick: 'p2', reason: 'It runs a laptop at full speed.', problems: [{ id: 'p1', problem: 'Plug is loose in some sockets', severity: 'high', quote: 'Plug is loose in some sockets' }] }")
+    act(pg, '[data-act="reAsk"]'); pg.wait_for_timeout(400); pg.wait_for_selector(".pick", timeout=15000); shot(pg, "44-pick-changed")
+    box = pg.inner_text(".pick"); print("changed:", box[:300])
+    check("Test Charger B 100W" in box and "The first choice was Test Charger A 65W" in box, "the second AI could not change the pick")
+    # the second AI is down: the pick still comes
+    pg.evaluate("window.__fail = { 'groq.chat': { ok: false, status: 401, body: '{}' } }")
+    act(pg, '[data-act="reAsk"]'); pg.wait_for_timeout(400); pg.wait_for_selector(".pick", timeout=15000); shot(pg, "45-pick-no-second")
+    check("couldn’t check it this time" in pg.inner_text(".pick") and "Test Charger A 65W" in pg.inner_text(".pick"), "Ask should survive without the second AI")
+    # an answer kept from an older version has no pick
+    pg.evaluate("delete J.state.ask.result.pick; J.render()"); check(pg.locator(".pick").count() == 0, "old answers should show without a pick")
+    check(not errs, "console errors (second AI): " + "; ".join(errs[:3]))
+    # ---------- the review rule itself ----------
+    rule = pg.evaluate("""() => {
+      const mk = (id, stars, n, price, extra) => Object.assign({ id, name: id, rating: stars, reviewCount: n, priceINR: price, quality: 7, redFlags: [], _s: { value: 0.5 } }, extra || {});
+      const names = (ps, plan) => { const r = J.pick.rank(ps, plan, null); return { bar: r.bar, ranked: r.ranked.map((x) => x.id + '|' + x.tag), out: r.out.map((x) => x.id + '|' + x.why) }; };
+      const big = mk('big', 4.2, 16500, 1000);
+      return {
+        few: names([big, mk('few', 4.6, 40, 1000)]),
+        cheap: names([big, mk('cheap', 4.2, 300, 600)]),
+        two: names([big, mk('two', 4.7, 700, 600, { quality: 9, edge: 'real leather' })]),
+        one: names([big, mk('one', 4.3, 400, 1000, { quality: 10, edge: 'real leather' })]),
+        only: names([mk('only', 4.4, 45, 900), mk('miss', 4.4, 9000, 900, { meets: 'no' })]),
+        budget: names([big, mk('dear', 4.6, 20000, 3000)], { budgetINR: 1500 }),
+        low: names([big, mk('bad', 3.8, 50000, 500), mk('none', null, null, 500)]),
+        close: names([mk('a', 4.3, 2000, 1000), mk('b', 4.3, 9000, 1000)]),
+      };
+    }""")
+    print("rule:", json.dumps(rule, ensure_ascii=False, indent=1))
+    first = lambda k: rule[k]["ranked"][0].split("|")[0]
+    check(rule["few"]["bar"] == 1000 and first("few") == "big" and any(o.startswith("few|only 40 ratings") for o in rule["few"]["out"]), "4.6 from 40 must not beat 4.2 from 16,500")
+    unsure = pg.evaluate("""J.pick.settle([{ id: 'u', name: 'u', rating: 4.4, reviewCount: 9000, priceINR: 900, quality: 7, redFlags: [], meets: 'unknown', _s: { value: 0.5 } }], { mustHave: ['65W'] }, null, 'u')""")
+    check("no page confirms" in unsure["watch"][0], "an unconfirmed must-have should be said")
+    check(first("cheap") == "big" and rule["cheap"]["ranked"][1] == "cheap|Exception: 40% cheaper", "one advantage is an exception, never first")
+    check(first("two") == "two" and "real leather" in rule["two"]["ranked"][0], "two real advantages can lead")
+    check(first("one") == "big", "one advantage must not lead even with a better score")
+    check(rule["only"]["ranked"] == ["only|Only fit, few reviews"], "the only fit should show, marked")
+    check(first("budget") == "big" and "over your budget" in rule["budget"]["out"][0], "over budget should be left out")
+    check(len(rule["low"]["ranked"]) == 1 and len(rule["low"]["out"]) == 2, "under 4 stars or unrated should be left out")
+    check(first("close") == "b", "when it is close, more ratings wins")
     ctx.close()
     # ---------- Part 3: a product shared in, and the back button ----------
     ctx, pg, errs = page_with(b, {"shared": "Check out this product on Amazon: boAt Airdopes 141 https://amzn.in/d/abc123", "sharedSubject": ""}, {})

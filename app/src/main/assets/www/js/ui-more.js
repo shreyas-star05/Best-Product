@@ -51,11 +51,12 @@
     return `<div class="sheet-head"><span class="h2">Settings</span><button class="icon-btn plain" data-act="closeSheet" aria-label="Close">${J.icon('x', 20)}</button></div>
     <div class="stack">
       <div class="card glass stack">
-        <span class="h3">${J.icon('key', 16)} Your two free keys</span>
-        <span class="small muted">Saved encrypted on this phone. Best Product only uses them to talk to Google Gemini and Tavily.</span>
+        <span class="h3">${J.icon('key', 16)} Your free keys</span>
+        <span class="small muted">Saved encrypted on this phone, and used only to talk to Google Gemini, Tavily and Groq. The first two are needed. Groq adds a different company's AI that checks every pick.</span>
         ${keyBlock('gemini', 'Gemini key', 'https://aistudio.google.com/apikey', 'Get a free Gemini key', 'Google AI Studio')}
         ${keyBlock('tavily', 'Tavily key', 'https://app.tavily.com/home', 'Get a free Tavily key', 'Tavily (tvly-…)')}
-        <button class="btn" data-act="testKeys"${test && test.busy ? ' disabled' : ''}>${test && test.busy ? '<span class="spin"></span> Testing…' : J.icon('check', 18) + ' Test both keys'}</button>
+        ${keyBlock('groq', 'Groq key, for the second AI', 'https://console.groq.com/keys', 'Get a free Groq key', 'Groq (gsk_…)')}
+        <button class="btn" data-act="testKeys"${test && test.busy ? ' disabled' : ''}>${test && test.busy ? '<span class="spin"></span> Testing…' : J.icon('check', 18) + ' Test the keys'}</button>
         ${test && !test.busy ? `<div class="stack" style="gap:6px">${test.lines.map((l) => `<div class="note ${l.ok ? 'good' : 'err'}">${E(l.text)}</div>`).join('')}</div>` : ''}
         ${s.readModel && !(test && !test.busy) ? `<span class="small muted">Reading with ${E(s.readModel)} · verdicts with ${E(s.verdictModel)}</span>` : ''}
       </div>
@@ -94,7 +95,8 @@
         <span class="h3">${J.icon('bolt', 16)} Free limits used</span>
         <span class="small">Tavily searches this month: <b>${u.tavily || 0}</b> of 1,000</span>
         <span class="small">Gemini today: reading <b>${u.read || 0}</b> of about 500 · verdicts <b>${u.verdict || 0}</b> of about 20${u.verdictBlocked ? ' (used up, reading model is filling in)' : ''}</span>
-        <span class="tiny muted">One Ask uses about 4 searches and 2 Gemini requests.</span>
+        <span class="small">Second AI today: <b>${u.second || 0}</b> of about 100</span>
+        <span class="tiny muted">One Ask uses about 8 searches, 3 Gemini requests and 1 from the second AI, so the free searches cover about 125 Asks a month.</span>
       </div>
 
       <div class="card glass stack">

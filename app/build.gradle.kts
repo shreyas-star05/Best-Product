@@ -14,7 +14,7 @@ android {
         minSdk = 26          // Android 8 and newer
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionName = "1.1.$buildNumber"
     }
 
     // One fixed key, so every new build installs over the previous one and keeps your keys, lists and history.

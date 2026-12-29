@@ -1,4 +1,4 @@
-/* Gemini (reading and scoring) and Tavily (web search), both on your own free keys. */
+/* Gemini (reading and scoring), Tavily (web search) and Groq (a second AI to check the pick), all on your own free keys. */
 (function () {
   const J = window.J;
 
@@ -9,7 +9,7 @@
   ai.usage = function () {
     const u = J.store.get('usage', {});
     if (u.month !== J.monthKey()) { u.month = J.monthKey(); u.tavily = 0; }
-    if (u.day !== J.dayKey()) { u.day = J.dayKey(); u.read = 0; u.verdict = 0; u.verdictBlocked = false; }
+    if (u.day !== J.dayKey()) { u.day = J.dayKey(); u.read = 0; u.verdict = 0; u.verdictBlocked = false; u.second = 0; }
     return u;
   };
   ai.bump = function (field, n) {
@@ -25,7 +25,7 @@
 
   ai.hasKeys = function () {
     const k = J.native.keyState();
-    return { gemini: !!k.gemini, tavily: !!k.tavily, both: !!(k.gemini && k.tavily) };
+    return { gemini: !!k.gemini, tavily: !!k.tavily, groq: !!k.groq, both: !!(k.gemini && k.tavily) };
   };
 
   /* Turns a failed call into a sentence you can act on. */
@@ -39,7 +39,7 @@
     }
     msg = String(msg || r.error || '');
     let text;
-    if (r.missingKey) text = `Add your ${r.missingKey === 'gemini' ? 'Gemini' : 'Tavily'} key in Settings first.`;
+    if (r.missingKey) text = `Add your ${{ gemini: 'Gemini', tavily: 'Tavily', groq: 'Groq' }[r.missingKey] || ''} key in Settings first.`;
     else if (r.network || r.status === 0) text = r.error && !r.network ? r.error : 'No internet connection, or it took too long. Try again.';
     else if (/API key not valid|API_KEY_INVALID|invalid api key|unauthorized/i.test(msg) || r.status === 401) text = `${who} didn't accept your key. Check it in Settings.`;
     else if (r.status === 403) text = `${who} refused the request (${J.trim(msg, 120) || 'permission denied'}). Check your key in Settings.`;
@@ -169,6 +169,30 @@
     return out;
   };
 
+  /* ---------- The second AI ---------- */
+
+  ai.SECOND = 'openai/gpt-oss-120b';
+  ai.SECOND_NAME = 'GPT-OSS 120B';
+  /** OpenAI's open model, run free by Groq. Its free plan reads about 8,000 tokens a minute, so what goes in stays short. */
+  ai.groq = async function (opts) {
+    const body = {
+      model: ai.SECOND, temperature: 0.2, max_completion_tokens: opts.maxTokens || 2200, reasoning_effort: 'medium',
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: opts.system }, { role: 'user', content: opts.prompt }],
+    };
+    let r = await J.native.request('groq.chat', { body }, 90000);
+    if (!r.ok && r.status === 400 && /reasoning_effort|response_format|json/i.test(r.body || '')) {
+      delete body.reasoning_effort; delete body.response_format;
+      r = await J.native.request('groq.chat', { body }, 90000);
+    }
+    if (!r.ok && r.status === 429) { await J.sleep(20000); r = await J.native.request('groq.chat', { body }, 90000); }
+    if (!r.ok) throw ai.err(r, 'Groq');
+    ai.bump('second');
+    const d = JSON.parse(r.body || '{}');
+    const c = (d.choices || [])[0];
+    return ai.parseJson((c && c.message && c.message.content) || '', c && c.finish_reason === 'length' ? 'MAX_TOKENS' : '');
+  };
+
   /* ---------- Tavily ---------- */
 
   ai.search = async function (query, opts) {
@@ -205,9 +229,13 @@
     const out = [];
     let lastErr = null;
     let done = 0;
-    await Promise.all(queries.map(async (q) => {
+    await Promise.all(queries.map(async (item) => {
       try {
-        const rs = await ai.search(q, opts);
+        // a query can ask for one store only; when that store gives nothing, the whole web is searched
+        const q = typeof item === 'string' ? item : item.q;
+        const only = typeof item === 'string' ? null : item.domains;
+        let rs = await ai.search(q, only ? Object.assign({}, opts, { domains: only }) : opts);
+        if (!rs.length && only) rs = await ai.search(q + ' ' + only[0], opts);
         rs.forEach((x) => { if (x.url && !seen[x.url]) { seen[x.url] = 1; out.push(x); } });
       } catch (e) {
         lastErr = e;

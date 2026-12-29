@@ -12,7 +12,7 @@
   const P = (name, brand, price, rating, n, q, f, t, fit, extra) => Object.assign({ name, brand, priceINR: price, rating, reviewCount: n, mentions: 2, quality: q, features: f, trust: t, fit, tags: ['tag1', 'tag2'], specs: [{ k: 'Spec', v: 'Value' }], pros: ['Good thing'], cons: ['Bad thing'], redFlags: [], why: 'Because it is good.', stores: [{ name: 'Amazon', url: 'https://www.amazon.in/dp/TEST1' }, { name: 'Flipkart', url: 'https://made.up/not-in-sources' }], sources: [1, 2] }, extra || {});
   window.BestNative = {
     ready() { return JSON.stringify(Object.assign({ inApp: true, version: '1.0.test', sdk: 35, debug: true, night: !!window.__night, claudeApp: true }, launch)); },
-    keyState() { return JSON.stringify({ gemini: !!keys.gemini, tavily: !!keys.tavily, geminiHint: keys.gemini ? '••••abcd' : undefined, tavilyHint: keys.tavily ? '••••wxyz' : undefined }); },
+    keyState() { return JSON.stringify({ gemini: !!keys.gemini, tavily: !!keys.tavily, geminiHint: keys.gemini ? '••••abcd' : undefined, tavilyHint: keys.tavily ? '••••wxyz' : undefined, groq: !!keys.groq, groqHint: keys.groq ? '••••gsk1' : undefined }); },
     setKey(kind, v) { keys[kind] = v; return true; },
     clearKey(kind) { delete keys[kind]; },
     request(id, kind, payload) {
@@ -30,8 +30,13 @@
           { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
         ] }) });
       }
+      if (kind === 'groq.chat') {
+        const said = window.__second || { pick: 'p1', reason: 'It charges both devices and has by far the most ratings.', problems: [{ id: 'p1', problem: 'Never said on any page', severity: 'high', quote: 'this charger exploded in my hand' }] };
+        return send(id, { ok: true, status: 200, body: JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(said) } }] }) });
+      }
       if (kind === 'tavily.search') {
         const q = p.body.query;
+        if (window.__noFlipkart && (p.body.include_domains || []).join() === 'flipkart.com') return send(id, { ok: true, status: 200, body: JSON.stringify({ results: [] }) });
         if ((p.body.include_domains || []).indexOf('youtube.com') >= 0) {
           return send(id, { ok: true, status: 200, body: JSON.stringify({ results: [{ title: 'Charger review', url: 'https://www.youtube.com/watch?v=abcDEF12345', content: 'Review video' }] }) });
         }
@@ -42,7 +47,9 @@
         const parts = p.body.contents[0].parts;
         const text = parts.map((x) => x.text || '').join(' ');
         if (parts.some((x) => x.fileData)) return send(id, gem({ verdict: 'Solid charger, stays cool.', pros: ['Cool running'], cons: ['Pricey'], bestFor: 'Phone plus laptop' }));
-        if (/Plan the research/.test(text)) return send(id, gem({ category: 'USB-C charger', kind: 'electronics', unit: 'piece', need: 'Charge phone and laptop', mustHave: ['65W'], queries: ['q1', 'q2', 'q3', 'q4'] }));
+        if (/Plan the research/.test(text)) return send(id, gem({ category: 'USB-C charger', kind: 'electronics', unit: 'piece', need: 'Charge phone and laptop', mustHave: ['65W'], product: '65W dual USB-C charger', queries: ['q1', 'q2', 'q3', 'q4'] }));
+        if (/For each product below, read what the shop pages say/.test(text)) return send(id, gem({ items: [{ id: 'p1', rating: 4.3, reviewCount: 41250, priceINR: 2399, where: 'Amazon.in', complaints: ['Plug is loose in some sockets'] }, { id: 'p9', rating: 5, reviewCount: 1 }] }));
+        if (/second opinion in a shopping app/.test(p.body.systemInstruction ? p.body.systemInstruction.parts[0].text : '')) return send(id, gem({ pick: 'p1', reason: 'Most ratings at this price.', problems: [] }));
         if (/fit this need and are sold in India/.test(text)) return send(id, gem({ quickTake: 'Get a 65W GaN charger.', products: [
           P('Test Charger A 65W', 'Alpha', 2499, 4.4, 38000, 8.5, 8, 8, 9),
           P('Test Charger B 100W', 'Beta', 4499, 4.5, 6000, 9, 9.5, 8.5, 7),

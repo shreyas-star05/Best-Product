@@ -12,14 +12,14 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Your Gemini and Tavily keys, stored on this phone only, encrypted with a key that never
+ * Your Gemini, Tavily and Groq keys, stored on this phone only, encrypted with a key that never
  * leaves Android's keystore. The app screens never see the keys: Net.kt adds them to requests.
  */
 object Keys {
     private const val TAG = "BestProduct"
     private const val PREFS = "keys"
     private const val ALIAS = "bestproduct_keys_v1"
-    val KINDS = setOf("gemini", "tavily")
+    val KINDS = setOf("gemini", "tavily", "groq")
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

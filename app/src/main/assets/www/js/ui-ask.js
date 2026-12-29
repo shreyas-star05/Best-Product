@@ -4,7 +4,7 @@
   const E = J.esc;
   J.views = J.views || {};
 
-  const STEPS = ['Working out what matters', 'Searching reviews, Reddit, Amazon, Flipkart and YouTube', 'Reading pages and rating products', 'Scoring'];
+  const STEPS = ['Working out what matters', 'Searching Amazon, Flipkart, reviews and Reddit', 'Reading pages and rating products', 'Checking the ratings of the best ones', 'Picking one, and a second AI checks it'];
   const FIELDS = [['best', 'Best buy'], ['value', 'Value buy'], ['rec', 'Recommended']];
 
   J.views.ask = function () {
@@ -22,7 +22,7 @@
       parts.push(`<div class="card glass mt16 stack">
         <div class="row between"><span class="h3">Judging “${E(J.trim(a.runningQuery, 60))}”</span><button class="link" data-act="cancelAsk">Stop</button></div>
         ${J.ui.steps(STEPS, a.step, a.stepDetail)}
-        <span class="small muted">Takes about 30 to 60 seconds. You can switch tabs; it keeps going.</span>
+        <span class="small muted">Takes about a minute. You can switch tabs; it keeps going.</span>
       </div>`);
     } else if (a.error) {
       parts.push(`<div class="note err mt16">${E(a.error)}</div>
@@ -62,6 +62,44 @@
     return out.join('');
   };
 
+  /* The one to buy, on top of the lists. */
+  J.views.finalPick = function (res) {
+    const k = res.pick;
+    if (!k) return '';
+    const why = J.state.ask.whyOut;
+    const outList = k.out && k.out.length ? `<button class="link" style="align-self:flex-start" data-act="whyOut" aria-expanded="${why ? 'true' : 'false'}">${why ? 'Hide' : 'Why not the others?'}</button>
+      ${why ? `<ul class="plain small">${k.out.map((o) => `<li><b>${E(J.trim(o.name, 60))}</b>: ${E(o.why)}</li>`).join('')}</ul>` : ''}` : '';
+    if (k.none) {
+      return `<section class="card glass strong stack pick" aria-label="No safe pick"><span class="label rank ok">No safe pick yet</span>
+        <span class="small">Nothing here has 4 stars or more and fits what you asked. Try a wider budget or fewer must-haves.</span>${outList}</section>`;
+    }
+    const p = res.products.find((x) => x.id === k.id);
+    if (!p) return '';
+    const back = res.products.find((x) => x.id === k.backup);
+    const c = res.check;
+    const by = c ? c.by.charAt(0).toUpperCase() + c.by.slice(1) : '';
+    const said = !c ? (res.checkError ? 'The second AI couldn’t check it this time: ' + res.checkError : '')
+      : k.agreed && !k.changedFrom ? `${by} checked it and agrees. ${c.reason}`
+        : k.agreed ? `The first choice was ${J.trim(k.changedFrom, 60)}. ${by} changed it to this. ${c.reason}`
+          : k.changedFrom ? `The first choice was ${J.trim(k.changedFrom, 60)}, dropped after ${c.by} checked it.`
+            : k.other ? `${by} would buy ${J.trim(k.other, 60)} instead: ${c.reason} This one still scores higher.` : `${by} checked it and named no better one.`;
+    const watch = J.uniq([].concat(k.watch || [], p.complaints || [], (p.redFlags || []).map((f) => f.text), p.cons || [])).slice(0, 2);
+    const buy = J.pipe.storeLinks(p, res.kind).filter((l) => /amazon|flipkart/i.test(l.name)).slice(0, 2);
+    return `<section class="card glass strong stack pick" aria-label="The one to buy">
+      <div class="row between"><span class="label rank good">The one to buy</span><span class="chip ${k.exception ? 'ok' : 'good'}">${E(k.tag)}</span></div>
+      <h2 class="h1" style="margin:0">${E(p.name)}</h2>
+      <div class="row wrap" style="gap:8px;align-items:baseline">${J.ui.priceBlock(p)}${J.ui.ratingChip(p)}${p.confirmed ? `<span class="chip good">${J.icon('check', 13)} ${E(p.ratingSource || 'Shop')} rating</span>` : ''}</div>
+      ${p.why ? `<span>${E(p.why)}</span>` : ''}
+      ${watch.length ? `<div class="note warn small"><b>Watch out:</b> ${E(watch.join('; '))}</div>` : ''}
+      ${said ? `<div class="note ${c && (k.agreed || k.changedFrom) ? 'good' : 'info'} small">${E(said)}</div>` : ''}
+      <div class="actions">${buy.map((l, i) => `<button class="btn sm${i ? '' : ' primary'}" data-act="open" data-url="${E(l.url)}">${E(l.exact ? 'Open on ' + l.name : 'Find on ' + l.name)} ${J.icon('external', 14)}</button>`).join('')}
+        <button class="btn sm" data-act="offers" data-ctx="ask" data-id="${E(p.id)}">${J.icon('tag', 16)} Check offers</button></div>
+      ${back ? `<span class="small muted">If it’s out of stock: ${E(back.name)}${J.isNum(J.toNum(back.priceINR)) ? ', ' + J.inr(J.toNum(back.priceINR)) : ''}</span>` : ''}
+      ${outList}
+      <span class="tiny muted">Prices can be old, so check before you pay. Counts as well reviewed from ${J.compact(k.bar)} ratings.</span>
+    </section>`;
+  };
+
   J.views.askResult = function (res) {
     const a = J.state.ask;
     const lists = J.askLists();
@@ -74,6 +112,7 @@
         <div class="stack" style="gap:2px;min-width:0"><span class="h2">${E(res.category || 'Results')}${res.sample ? ' ' + J.ui.sampleTag() : ''}</span><span class="small muted">${E(meta)}</span></div>
         <button class="link" data-act="clearAsk">New search</button>
       </div>
+      ${J.views.finalPick(res)}
       ${res.quickTake ? `<div class="card glass strong small" style="padding:12px 14px">${E(res.quickTake)}</div>` : ''}
       <div class="seg" role="tablist" aria-label="Result fields">${FIELDS.map(([k, l]) =>
         `<button role="tab" aria-selected="${k === field}" class="${k === field ? 'on' : ''}" data-act="field" data-f="${k}">${l}</button>`).join('')}</div>

@@ -1,0 +1,9 @@
+12-29 22:16:26.118  2647  5803 I BestTest: MLKIT lines=23 devanagari=0 ms=8004
+12-29 22:16:26.183  2647  3579 I BestTest: OPENED {"foodocr":{"ok":true,"ocr":{"text":"NUTRITION INFORMATION\nper 100 g\n1787 kļ /427 kcal\n15.3 g\nTypical values\nEnergy\nFat\n7.5 g\nof which saturates\n63.5 9\nCarbohydrate\n2.6 g\nof which sugars\n
+12-29 22:16:26.234  2647  3579 I BestTest: FOOD photo slot=nutrition values=8 ingredients=312
+12-29 22:16:26.240  2647  3579 I BestTest: FOOD photo slot=ingredients values=8 ingredients=312
+12-29 22:16:26.264  2647  3579 I BestTest: FOOD scored id=l1798582586263 status=ok score=23 name=My scanned pack
+12-29 22:16:26.274  2647  3579 I BestTest: FOODOCR done {"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} ing=312
+12-29 22:16:29.939  2647  3579 I BestTest: OPENED {"demo":true,"lite":false,"screen":"ask","sheet":"none","theme":"light","expand":-1}
+12-29 22:16:45.325  2647  3579 I BestTest: THEME dark
+12-29 22:16:45.343  2647  3579 I BestTest: OPENED {"theme":"dark"}

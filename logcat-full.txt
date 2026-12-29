@@ -1,0 +1,214 @@
+--------- beginning of system
+12-29 22:16:18.097   535   956 W ActivityTaskManager: callingPackage for (uid=2000, pid=5948) has no WPC
+--------- beginning of main
+12-29 22:16:18.099   877   964 D KeyguardService: setOccluded(false)
+12-29 22:16:18.099   877   964 D KeyguardViewMediator: setOccluded(false)
+12-29 22:16:18.100   877   877 D KeyguardViewMediator: handleSetOccluded(false)
+12-29 22:16:18.100   535   956 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-29 22:16:18.100   877   915 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-29 22:16:18.113  2647  5953 D PipelineManager: Start process bitmap
+--------- beginning of kernel
+12-29 22:16:18.387     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5951 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:18.137  2647  5814 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:18.438   535   956 D WifiNl80211Manager: Scan result ready event
+12-29 22:16:18.438   535   956 D WifiNative: Scan result ready event
+12-29 22:16:18.520   535   956 D OomAdjuster: Not killing cached processes
+12-29 22:16:18.607   877   877 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 22:16:18.650  2647  5814 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:19.419     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5964 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:19.166  2647  5814 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:19.598  2647  5814 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:19.675  1072  1317 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 22:16:19.675  1072  1317 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 22:16:20.449     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5973 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:21.466     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 22:16:21.476     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5976 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:21.664  2647  5953 D PipelineManager: OCR process succeeded via visionkit pipeline.
+12-29 22:16:21.686  2647  5979 D PipelineManager: Start process bitmap
+12-29 22:16:21.698  2647  5876 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:22.124  2647  5876 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:22.506     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5986 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:22.638  2647  5876 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:23.080  2647  5876 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 22:16:23.102   535   556 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-29 22:16:23.533     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5995 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:23.614   535   956 D OomAdjuster: Not killing cached processes
+12-29 22:16:24.556     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5998 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:25.576     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6001 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:25.322   535   629 D ActivityManager: freezing 5013 com.google.android.gms
+12-29 22:16:26.095  2647  5979 D PipelineManager: OCR process succeeded via visionkit pipeline.
+12-29 22:16:26.118  2647  5803 I BestTest: MLKIT lines=23 devanagari=0 ms=8004
+12-29 22:16:26.183  2647  3579 I BestTest: OPENED {"foodocr":{"ok":true,"ocr":{"text":"NUTRITION INFORMATION\nper 100 g\n1787 kļ /427 kcal\n15.3 g\nTypical values\nEnergy\nFat\n7.5 g\nof which saturates\n63.5 9\nCarbohydrate\n2.6 g\nof which sugars\n
+12-29 22:16:26.234  2647  3579 I BestTest: FOOD photo slot=nutrition values=8 ingredients=312
+12-29 22:16:26.240  2647  3579 I BestTest: FOOD photo slot=ingredients values=8 ingredients=312
+12-29 22:16:26.264  2647  3579 I BestTest: FOOD scored id=l1798582586263 status=ok score=23 name=My scanned pack
+12-29 22:16:26.274  2647  3579 I BestTest: FOODOCR done {"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} ing=312
+12-29 22:16:26.299  2647  2854 D EGL_emulation: app_time_stats: avg=11439.44ms min=11439.44ms max=11439.44ms count=1
+12-29 22:16:26.610     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6004 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:26.720     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6007 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:28.113   535   629 D ActivityManager: freezing 1690 com.google.process.gservices
+12-29 22:16:28.607   877   877 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 22:16:29.577  6013  6013 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 22:16:29.577  6013  6013 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 22:16:29.604   145   145 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 22:16:29.604  6013  6014 I Gralloc4: mapper 4.x is not supported
+12-29 22:16:29.870     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-29 22:16:30.163     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6015 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 22:16:29.920   535   944 W ActivityTaskManager: callingPackage for (uid=2000, pid=6020) has no WPC
+12-29 22:16:29.924   877   964 D KeyguardService: setOccluded(false)
+12-29 22:16:29.924   877   964 D KeyguardViewMediator: setOccluded(false)
+12-29 22:16:29.924   535   944 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-29 22:16:29.924   877   877 D KeyguardViewMediator: handleSetOccluded(false)
+12-29 22:16:29.925   877   915 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-29 22:16:29.928   535   556 D OomAdjuster: Not killing cached processes
+12-29 22:16:29.939  2647  3579 I BestTest: OPENED {"demo":true,"lite":false,"screen":"ask","sheet":"none","theme":"light","expand":-1}
+12-29 22:16:30.061  2647  2854 D EGL_emulation: app_time_stats: avg=608.26ms min=16.16ms max=2764.63ms count=6
+12-29 22:16:30.489   535   806 D ConnectivityService: releasing NetworkRequest [ REQUEST id=131, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-29 22:16:30.489   535   806 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-29 22:16:30.492   348   372 I netd    : networkSetPermissionForNetwork(101, 1) <1.92ms>
+12-29 22:16:31.245  2647  2702 I OpenGLRenderer: Davey! duration=893ms; Flags=0, FrameTimelineVsyncId=10297, IntendedVsync=199635619370, Vsync=200052286020, InputEventId=0, HandleInputStart=200064519897, AnimationStart=200064522837, PerformTraversalsStart=200067251453, DrawStart=200067356538, FrameDeadline=200368952674, FrameInterval=200064393995, FrameStartTime=16666666, SyncQueued=200067565379, SyncStart=200095227309, IssueDrawCommandsStart=200095252158, SwapBuffers=200349138812, FrameCompleted=200556603695, DequeueBufferDuration=170257033, QueueBufferDuration=162294, GpuCompleted=200556603695, SwapBuffersCompleted=200520268462, DisplayPresentTime=0, CommandSubmissionCompleted=200349138812, 
+12-29 22:16:34.928   535   556 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-29 22:16:38.623   877   877 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 22:16:38.625   877   959 D EGL_emulation: app_time_stats: avg=12859.94ms min=4.01ms max=38065.50ms count=3
+12-29 22:16:44.994  6025  6025 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 22:16:44.994  6025  6025 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 22:16:45.020   145   145 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 22:16:45.020  6025  6026 I Gralloc4: mapper 4.x is not supported
+12-29 22:16:45.286     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-29 22:16:45.315   535   615 W ActivityTaskManager: callingPackage for (uid=2000, pid=6029) has no WPC
+12-29 22:16:45.319   877   964 D KeyguardService: setOccluded(false)
+12-29 22:16:45.319   877   964 D KeyguardViewMediator: setOccluded(false)
+12-29 22:16:45.319   535   615 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bestproduct.app.debug/com.bestproduct.app.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-29 22:16:45.319   877   877 D KeyguardViewMediator: handleSetOccluded(false)
+12-29 22:16:45.323   877   915 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bestproduct.app.debug/com.bestproduct.app.MainActivity}
+12-29 22:16:45.324   535   556 D OomAdjuster: Not killing cached processes
+12-29 22:16:45.325  2647  3579 I BestTest: THEME dark
+12-29 22:16:45.343  2647  3579 I BestTest: OPENED {"theme":"dark"}
+12-29 22:16:45.349  2647  2854 D EGL_emulation: app_time_stats: avg=2985.62ms min=43.76ms max=14142.16ms count=5
+12-29 22:16:45.546   877   959 D EGL_emulation: app_time_stats: avg=6921.23ms min=6921.23ms max=6921.23ms count=1
+12-29 22:16:46.031  2647  2647 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-29 22:16:46.131   877   959 D EGL_emulation: app_time_stats: avg=44960.14ms min=44960.14ms max=44960.14ms count=1
+12-29 22:16:46.487  2647  2854 D EGL_emulation: app_time_stats: avg=379.23ms min=169.50ms max=678.45ms count=3
+12-29 22:16:46.857  2647  2702 I OpenGLRenderer: Davey! duration=1000ms; Flags=0, FrameTimelineVsyncId=10437, IntendedVsync=214702285434, Vsync=215335618742, InputEventId=0, HandleInputStart=215344357509, AnimationStart=215344360184, PerformTraversalsStart=215346355059, DrawStart=215346467280, FrameDeadline=215768952058, FrameInterval=215343951240, FrameStartTime=16666666, SyncQueued=215346677804, SyncStart=215630769637, IssueDrawCommandsStart=215630826769, SwapBuffers=215796612064, FrameCompleted=215987076162, DequeueBufferDuration=3078, QueueBufferDuration=186399, GpuCompleted=215987076162, SwapBuffersCompleted=215800258809, DisplayPresentTime=0, CommandSubmissionCompleted=215796612064, 
+12-29 22:16:48.607   877   877 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 22:16:53.799   535   565 D OomAdjuster: Not killing cached processes
+12-29 22:16:53.803  2647  2647 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.bestproduct.app.debug
+12-29 22:16:53.810  2647  5806 D TransportRuntime.CctTransportBackend: Making request to: https://firebaselogging.googleapis.com/v0cc/log/batch?format=json_proto3
+12-29 22:16:53.812   348  6032 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-29 22:16:53.812   348  6034 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 22:16:53.812   348  6033 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 22:16:53.816  4914  5577 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.816  4914  5577 V NFC     : this device does not have NFC support
+12-29 22:16:53.816   348  6033 I resolv  : res_nsend: used send_dg 272 terrno: 0
+12-29 22:16:53.816   348  6033 I resolv  : doQuery: rcode=0, ancount=8, return value=272
+12-29 22:16:53.816   348  6034 I resolv  : res_nsend: used send_dg 176 terrno: 0
+12-29 22:16:53.816   348  6034 I resolv  : doQuery: rcode=0, ancount=8, return value=176
+12-29 22:16:53.817  2647  5806 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+12-29 22:16:53.818  4914  5577 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-29 22:16:53.818  4914  5577 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:53.818  4914  5577 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 22:16:53.839   535   615 D ActivityManager: sync unfroze 5013 com.google.android.gms for 6
+12-29 22:16:53.839   535   615 W ProcessStats: Tracking association SourceState{aa8a6c5 com.google.android.gms.persistent/10128 ImpBg #9738} whose proc state 6 is better than process ProcessState{8974123 com.google.android.gms/10128 pkg=com.google.android.gms} proc state 14 (0 skipped)
+12-29 22:16:53.842  4914  5577 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 35 uptime_millis: 35 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.845  4914  5577 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService started execution. cause:4 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.845  5013  5296 I TelephonySpamChimeraSer: Running Telephony Spam Chimera Service [CONTEXT service_id=150 ]
+12-29 22:16:53.846  5013  5296 I TelephonySpamChimeraSer: Cleaning SIP Header local table of old entries [CONTEXT service_id=150 ]
+12-29 22:16:53.852  4914  5856 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.854  5013  5296 I SpamListSync: Call spam module disabled. Skipping cleaning cache sip header table. [CONTEXT service_id=150 ]
+12-29 22:16:53.854  5013  5296 I TelephonySpamChimeraSer: Syncing Call Spam List [CONTEXT service_id=150 ]
+12-29 22:16:53.855  5013  5296 I SpamListSync: SpamListSyncChimeraService.syncSpamList called with tag: telephonyspam.SpamListSyncOneOffTask, extras: Bundle[{SpamList Type=0, Action=1.0}] [CONTEXT service_id=150 ]
+12-29 22:16:53.855  5013  5296 I SpamListSync: Call spam module disabled. Skipping spam list syncing. [CONTEXT service_id=150 ]
+12-29 22:16:53.856  4914  5856 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService finished executing. cause:4 result: 1 elapsed_millis: 35 uptime_millis: 35 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.866  4914  5577 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.870  4914  6036 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.886  4914  5577 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.888  5013  5113 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures: 
+12-29 22:16:53.908  5013  5113 I GmsDebugLogger: [73] 1801
+12-29 22:16:53.910  5013  5113 W ZappDownloader: No successful module downloads for requested features [].
+12-29 22:16:53.910  5013  5113 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[MapsCoreDynamite.integ:264320701100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-29 22:16:53.912  5013  5113 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43201] seconds from now (1798582613912) [CONTEXT service_id=264 ]
+12-29 22:16:53.914  5013  5113 I ChimeraConfigService: Scheduling checkin every 43201 seconds, with flex of 21600 seconds [CONTEXT service_id=264 ]
+12-29 22:16:53.918  4914  6036 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 2 elapsed_millis: 40 uptime_millis: 40 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.931  4914  6047 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:53.978   535   944 D ActivityManager: sync unfroze 2721 com.google.android.gms.unstable for 6
+12-29 22:16:53.982   348  6049 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-29 22:16:53.982   348  6050 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 22:16:53.982   348  6051 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 22:16:53.985   348  6050 I resolv  : res_nsend: used send_dg 261 terrno: 0
+12-29 22:16:53.985   348  6050 I resolv  : doQuery: rcode=0, ancount=8, return value=261
+12-29 22:16:53.987   348  6051 I resolv  : res_nsend: used send_dg 165 terrno: 0
+12-29 22:16:53.987   348  6051 I resolv  : doQuery: rcode=0, ancount=8, return value=165
+12-29 22:16:53.988  4914  5184 D TrafficStats: tagSocket(81) with statsTag=0x1065fff, statsUid=10132
+12-29 22:16:54.015  2647  5806 I TransportRuntime.CctTransportBackend: Status Code: 200
+12-29 22:16:54.015  2647  5806 I TransportRuntime.CctTransportBackend: Content-Type: application/json; charset=UTF-8
+12-29 22:16:54.015  2647  5806 I TransportRuntime.CctTransportBackend: Content-Encoding: gzip
+12-29 22:16:54.016   348  6053 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-29 22:16:54.016  2721  6048 D TrafficStats: tagSocket(83) with statsTag=0x1809, statsUid=-1
+12-29 22:16:54.017  2721  6048 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-29 22:16:54.017  2721  6048 W libc    : Access denied finding property "service.adb.tls.port"
+12-29 22:16:54.014  2721  2721 W binder:2721_8: type=1400 audit(0.0:35): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-29 22:16:54.014  2721  2721 W binder:2721_8: type=1400 audit(0.0:36): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-29 22:16:54.033  4914  4999 W GmsUrlRequestImpl: Content-Type header is overwritten.
+12-29 22:16:54.033   348  6054 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-29 22:16:54.034   348  6055 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 22:16:54.034   348  6056 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 22:16:54.034   348  6056 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7df18d418630
+12-29 22:16:54.034   348  6056 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-29 22:16:54.035   348  6055 I resolv  : res_nsend: used send_dg 264 terrno: 0
+12-29 22:16:54.036   348  6055 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-29 22:16:54.037  4914  5184 D TrafficStats: tagSocket(100) with statsTag=0x401, statsUid=10128
+12-29 22:16:54.058  4914  5184 D TrafficStats: tagSocket(84) with statsTag=0x1065fff, statsUid=-1
+12-29 22:16:54.061  4914  4999 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-29 22:16:54.061  4914  4999 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-29 22:16:54.061  4914  4999 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	... 6 more
+12-29 22:16:54.061  4914  4999 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-29 22:16:54.061  4914  4999 W GLSUser : 	... 9 more
+12-29 22:16:54.063  4914  6039 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 136 uptime_millis: 136 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:54.324  4914  5184 D TrafficStats: tagSocket(89) with statsTag=0x1065fff, statsUid=10140
+12-29 22:16:54.662  4914  6036 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 798 uptime_millis: 798 exec_start_elapsed_seconds: 223 [CONTEXT service_id=218 ]
+12-29 22:16:55.393  6060  6060 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 22:16:55.393  6060  6060 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 22:16:55.683     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-29 22:16:55.418   145   145 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 22:16:55.418  6060  6061 I Gralloc4: mapper 4.x is not supported
+12-29 22:16:56.008     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6062 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

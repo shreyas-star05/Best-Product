@@ -724,23 +724,27 @@
     try {
       const ks = J.native.keyState();
       out('bridge ' + (ks && typeof ks.gemini === 'boolean' && typeof ks.tavily === 'boolean' ? 'ok' : 'fail ' + JSON.stringify(ks)));
-      if (ks.gemini || ks.tavily) { out('skipped: real keys are saved on this phone'); return; }
+      if (ks.gemini || ks.tavily || ks.groq) { out('skipped: real keys are saved on this phone'); return; }
       const r0 = await J.native.request('gemini.models', {}, 20000);
       out('nokey ' + (r0 && r0.missingKey === 'gemini' ? 'ok' : 'fail ' + JSON.stringify(r0).slice(0, 160)));
       const set = J.native.setKey('tavily', 'tvly-selftest-not-a-real-key-1234') === true &&
-        J.native.setKey('gemini', 'AIzaSelfTestNotARealKey00000000001234') === true;
+        J.native.setKey('gemini', 'AIzaSelfTestNotARealKey00000000001234') === true &&
+        J.native.setKey('groq', 'gsk_selftestNotARealKey1234') === true;
       const ks2 = J.native.keyState();
-      out('keys ' + (set && ks2.tavily && ks2.gemini && ks2.tavilyHint === '••••1234' && ks2.geminiHint === '••••1234' ? 'ok' : 'fail ' + JSON.stringify(ks2)));
+      out('keys ' + (set && ks2.tavily && ks2.gemini && ks2.groq && ks2.tavilyHint === '••••1234' && ks2.geminiHint === '••••1234' ? 'ok' : 'fail ' + JSON.stringify(ks2)));
       const t = await J.native.request('tavily.search', { body: { query: 'best product self test', max_results: 1, search_depth: 'basic' } }, 45000);
       out('tavily status=' + t.status + (t.error ? ' error=' + t.error : ''));
       const g = await J.native.request('gemini.models', {}, 45000);
       out('gemini status=' + g.status + (g.error ? ' error=' + g.error : ''));
+      const q = await J.native.request('groq.chat', { body: { model: J.ai.SECOND, messages: [{ role: 'user', content: 'hi' }] } }, 45000);
+      out('groq status=' + q.status + (q.error ? ' error=' + q.error : ''));
       const gm = await J.native.request('gemini.generate', { model: '../bad', body: {} }, 20000);
       out('badmodel ' + (gm.status === 0 && /model name/.test(gm.error || '') ? 'ok' : 'fail ' + JSON.stringify(gm).slice(0, 160)));
       J.native.clearKey('tavily');
       J.native.clearKey('gemini');
+      J.native.clearKey('groq');
       const ks3 = J.native.keyState();
-      out('cleared ' + (!ks3.tavily && !ks3.gemini ? 'ok' : 'fail'));
+      out('cleared ' + (!ks3.tavily && !ks3.gemini && !ks3.groq ? 'ok' : 'fail'));
       out('copy ' + (J.native.copy('Best Product self test') === true ? 'ok' : 'fail'));
     } catch (e) {
       out('error ' + (e && e.message));

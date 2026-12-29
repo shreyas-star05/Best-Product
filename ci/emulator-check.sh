@@ -100,7 +100,7 @@ cat "$OUT/selftest.txt" >> "$OUT/checks.txt"
 for part in bridge nokey keys badmodel cleared copy; do
   grep -q "SELFTEST $part ok" "$OUT/selftest.txt" || problem "self test: $part"
 done
-for svc in tavily gemini; do
+for svc in tavily gemini groq; do
   st=$(grep -o "SELFTEST $svc status=[0-9]*" "$OUT/selftest.txt" | grep -o "[0-9]*$" | head -1)
   case "${st:-0}" in
     400|401|403) note "$svc reached from the phone, fake key refused as expected (HTTP $st)" ;;
